@@ -187,6 +187,7 @@ dd_real pow(const dd_real &a, int n) {
   return npwr(a, n);
 }
 
+#if defined(DTQ_LEGACY_ELEMENTARY)  /* 0.0.3 implementation, see elem_dd.cpp */
 dd_real pow(const dd_real &a, const dd_real &b) {
   /* Edge cases follow MPFR/IEEE pow semantics so that callers probing an
      endpoint singularity (t^p with t -> 0) get finite answers instead of
@@ -878,6 +879,7 @@ dd_real atanh(const dd_real &a) {
 
   return mul_pwr2(log((1.0 + a) / (1.0 - a)), 0.5);
 }
+#endif /* DTQ_LEGACY_ELEMENTARY */
 
 QD_API dd_real fmod(const dd_real &a, const dd_real &b) {
   dd_real n = aint(a / b);

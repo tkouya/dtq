@@ -245,6 +245,21 @@ QD_API ds_real cos(const ds_real &a);
 QD_API ds_real tan(const ds_real &a);
 QD_API void    sincos(const ds_real &a, ds_real &s, ds_real &c);
 
+/* new in dtq 0.0.4 */
+QD_API ds_real expm1(const ds_real &a);
+QD_API ds_real log1p(const ds_real &a);
+QD_API ds_real asin(const ds_real &a);
+QD_API ds_real acos(const ds_real &a);
+QD_API ds_real atan(const ds_real &a);
+QD_API ds_real atan2(const ds_real &y, const ds_real &x);
+QD_API ds_real sinh(const ds_real &a);
+QD_API ds_real cosh(const ds_real &a);
+QD_API ds_real tanh(const ds_real &a);
+QD_API void    sincosh(const ds_real &a, ds_real &s, ds_real &c);
+QD_API ds_real asinh(const ds_real &a);
+QD_API ds_real acosh(const ds_real &a);
+QD_API ds_real atanh(const ds_real &a);
+
 QD_API float  to_double(const ds_real &a);   /* keep name to_double for template compatibility */
 QD_API float  to_float(const ds_real &a);
 QD_API int    to_int(const ds_real &a);

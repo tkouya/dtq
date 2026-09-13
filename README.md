@@ -32,11 +32,20 @@ A short usage guide is shipped under [docs/](docs/):
 
 For the GPU (CUDA) counterpart, see the separate `gdtq` package.
 
+**0.0.4 (in preparation):** new table-driven elementary functions for all
+six classes (dd_real max. error < 5 u^2, td/qd 6.3 u^3 / 5.6 u^4, 1.6-24x
+faster than 0.0.3) and the new functions log1p (all classes) and
+expm1 / log1p / asin / acos / atan / atan2 / sinh / cosh / tanh / sincosh /
+asinh / acosh / atanh for the float-based classes.  See NEWS.
+
 
 -----------------------------------------------------------------------
 Requirements
 -----------------------------------------------------------------------
   * A C++ compiler with IEEE-754 double precision (GCC, Clang, ICC, ...).
+    The 0.0.4 elementary functions need a GCC-compatible C++17 compiler
+    (GCC >= 7, Clang >= 5, Intel icx); otherwise configure selects the
+    0.0.3 implementations.
   * GNU make.
   * (Optional) autoconf / automake / libtool, only if you want to
     regenerate ./configure from configure.ac.
@@ -59,6 +68,9 @@ Useful configure options:
     --enable-fma=no       do not use FMA
     --enable-debug        compile with -g and debug checks
     --disable-shared      build a static library only
+    --enable-legacy-elementary
+                          build the 0.0.3 elementary functions instead of
+                          the 0.0.4 table-driven ones
 
 Notes on floating-point flags:
 

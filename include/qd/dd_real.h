@@ -274,6 +274,7 @@ QD_API dd_real expm1(const dd_real &a);
 QD_API dd_real ldexp(const dd_real &a, int exp);
 QD_API dd_real log(const dd_real &a);
 QD_API dd_real log10(const dd_real &a);
+QD_API dd_real log1p(const dd_real &a);   /* log(1 + a), new in dtq 0.0.4 */
 
 QD_API dd_real sin(const dd_real &a);
 QD_API dd_real cos(const dd_real &a);

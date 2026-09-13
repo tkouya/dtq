@@ -142,9 +142,11 @@ g++ -O2 -ffp-contract=off -I/usr/local/include \
 | 単項 | `-a`、`abs(a)`、`sqr(a)`、`sqrt(a)`、`nroot(a, n)`、`npwr(a, n)` |
 | 積和（FMA） | `fma(a, b, c)`（= `a*b + c`）、型別の名前は `dw_fma`（dd/ds）、`tw_fma`（td/ts）、`qw_fma`（qd/qs） |
 | 丸め | `nint(a)`、`floor(a)`、`ceil(a)`、`aint(a)` |
-| 指数・対数 | `exp(a)`、`log(a)`、`log10(a)` |
+| 指数・対数 | `exp(a)`、`expm1(a)`、`log(a)`、`log10(a)`、`log1p(a)`（0.0.4）、`pow(a, b)` |
 | 三角関数 | `sin(a)`、`cos(a)`、`tan(a)`、`asin(a)`、`acos(a)`、`atan(a)`、`atan2(y, x)`、`sincos(a, s, c)` |
-| 双曲線 | `sinh(a)`、`cosh(a)`、`tanh(a)`、`asinh(a)`、`acosh(a)`、`atanh(a)` |
+| 双曲線 | `sinh(a)`、`cosh(a)`、`tanh(a)`、`asinh(a)`、`acosh(a)`、`atanh(a)`、`sincosh(a, s, c)` |
+
+0.0.4（準備中）では，これらはすべてfloatベースのクラスでも使用可能となり，テーブル駆動型の新実装に置き換わっている（dd_realの最大誤差は5 u^2未満，td_real／qd_realは6.3 u^3／5.6 u^4）．`--enable-legacy-elementary`を指定すると0.0.3の実装に戻る．
 | 入出力 | `std::cout << a`、`std::cin >> a`、`a.to_string(precision)`、`X_real("123.456")` |
 | 述語 | `a.is_zero()`、`a.is_one()`、`a.is_positive()`、`a.is_negative()`、`a.isnan()`、`a.isinf()`、`a.isfinite()` |
 

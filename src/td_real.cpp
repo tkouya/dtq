@@ -513,6 +513,7 @@ td_real pow(const td_real &a, int n) {
   return s;
 }
 
+#if defined(DTQ_LEGACY_ELEMENTARY)  /* 0.0.3 implementation, see elem_mw.cpp */
 td_real pow(const td_real &a, const td_real &b) {
   /* Edge cases follow MPFR/IEEE pow semantics so that callers probing an
      endpoint singularity (t^p with t -> 0) get finite answers instead of
@@ -524,6 +525,7 @@ td_real pow(const td_real &a, const td_real &b) {
   }
   return exp(b * log(a));
 }
+#endif /* DTQ_LEGACY_ELEMENTARY */
 
 td_real npwr(const td_real &a, int n) {
   return pow(a, n);
@@ -770,6 +772,7 @@ td_real nroot(const td_real &a, int n) {
    to qd_real, calling the qd_real implementation, and truncating back
    to td_real.                                                          */
 
+#if defined(DTQ_LEGACY_ELEMENTARY)  /* 0.0.3 implementation, see elem_mw.cpp */
 td_real tan(const td_real &a) {
   return td_real(tan(to_qd_real(a)));
 }
@@ -812,6 +815,7 @@ td_real acosh(const td_real &a) {
 td_real atanh(const td_real &a) {
   return td_real(atanh(to_qd_real(a)));
 }
+#endif /* DTQ_LEGACY_ELEMENTARY */
 
 td_real drem(const td_real &a, const td_real &b) {
   td_real n = nint(a/b);

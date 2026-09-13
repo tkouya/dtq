@@ -147,9 +147,14 @@ g++ -O2 -ffp-contract=off -I/usr/local/include \
 | Unary | `-a`, `abs(a)`, `sqr(a)`, `sqrt(a)`, `nroot(a, n)`, `npwr(a, n)` |
 | Fused multiply-add | `fma(a, b, c)` = `a*b + c`, also spelled `dw_fma` (dd/ds), `tw_fma` (td/ts), `qw_fma` (qd/qs) |
 | Rounding | `nint(a)`, `floor(a)`, `ceil(a)`, `aint(a)` |
-| Exp / log | `exp(a)`, `log(a)`, `log10(a)` |
+| Exp / log | `exp(a)`, `expm1(a)`, `log(a)`, `log10(a)`, `log1p(a)` (0.0.4), `pow(a, b)` |
 | Trig | `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2(y, x)`, `sincos(a, s, c)` |
-| Hyperbolic | `sinh`, `cosh`, `tanh`, `asinh`, `acosh`, `atanh` |
+| Hyperbolic | `sinh`, `cosh`, `tanh`, `asinh`, `acosh`, `atanh`, `sincosh(a, s, c)` |
+
+In 0.0.4 (in preparation) all of these are available for the float-based
+classes as well, and they are table-driven (dd_real max. error < 5 u^2,
+td_real / qd_real 6.3 u^3 / 5.6 u^4; `--enable-legacy-elementary` restores
+the 0.0.3 implementations).
 | I/O | `std::cout << a`, `std::cin >> a`, `a.to_string(precision)`, `X_real("123.456")` |
 | Predicates | `a.is_zero()`, `a.is_one()`, `a.is_positive()`, `a.is_negative()`, `a.isnan()`, `a.isinf()`, `a.isfinite()` |
 

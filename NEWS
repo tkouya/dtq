@@ -1,3 +1,28 @@
+Changes for dtq 0.0.4 (in preparation, branch elementary-core)
+  - New elementary functions (src/elem_dd.cpp, src/elem_mw.cpp):
+      dd_real : table-driven kernels (src/dd_core_*.cpp): two-level table
+                argument reduction, triple-double tables, mixed-precision
+                Horner schemes and accurate reconstruction; maximum error
+                below 5 u^2 against MPFR, 1.8-12.8x faster than 0.0.3.
+      td_real, qd_real : generic multi-word kernels (src/mw/): the same
+                design for K words with order-level error-free accumulation;
+                max. errors 6.3 u^3 / 5.6 u^4, 1.6-24x faster than 0.0.3.
+      ds_real, ts_real, qs_real : exact three-double input to the
+                double-double kernels (exp, log, log10, sin, cos, tan, pow),
+                float-word kernels for the others.
+    sin/cos/tan use Payne-Hanek reduction for huge arguments.
+  - New functions: log1p for all classes; expm1, log1p, asin, acos, atan,
+    atan2, sinh, cosh, tanh, sincosh, asinh, acosh, atanh for ds_real,
+    ts_real and qs_real.
+  - configure --enable-legacy-elementary builds the 0.0.3 implementations
+    instead (automatic for compilers that are not GCC-compatible or lack
+    C++17); the new functions then fall back to simple formulas.
+  - Domain errors of the new functions return NaN silently (no message).
+  - New tests (make check): tests/elem_test.cpp (all six classes against
+    qd_real, identities, special values) and tests/fma_netlist_test.cpp
+    (bitwise conformance of dw/tw/qw_fma with the machine-proved netlists:
+    DW 17 / TW 72 / QW 176 flops, div/sqrt-safe 20 / 84 / 206).
+
 Changes for dtq 0.0.3
   - Added the branch-free multi-word fused multiply-add:
       dw_fma  (double-word: dd_real, ds_real)

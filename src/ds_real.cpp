@@ -83,6 +83,7 @@ void ds_real::error(const char *msg) {
 /* Defined inline in header. */
 
 /*======== sqrt ========*/
+#if defined(DTQ_LEGACY_ELEMENTARY)  /* 0.0.3 implementation, see elem_mw.cpp */
 ds_real sqrt(const ds_real &a) {
   if (a.is_zero()) return 0.0f;
   if (a.is_negative()) {
@@ -102,6 +103,7 @@ ds_real sqrt(const ds_real &a) {
 
   return ds_real::add(ax, d * (x * 0.5f));
 }
+#endif /* DTQ_LEGACY_ELEMENTARY */
 
 /* Reference (pre-0.0.3) square root, kept for benchmarking. */
 ds_real sqrt_legacy(const ds_real &a) {
@@ -145,7 +147,9 @@ ds_real npwr(const ds_real &a, int n) {
 }
 
 ds_real pow(const ds_real &a, int n)             { return npwr(a, n); }
+#if defined(DTQ_LEGACY_ELEMENTARY)  /* 0.0.3 implementation, see elem_mw.cpp */
 ds_real pow(const ds_real &a, const ds_real &b)  { return exp(b * log(a)); }
+#endif /* DTQ_LEGACY_ELEMENTARY */
 
 ds_real nroot(const ds_real &a, int n) {
   if (n <= 0) {
@@ -168,6 +172,7 @@ ds_real nroot(const ds_real &a, int n) {
   return 1.0f / x;
 }
 
+#if defined(DTQ_LEGACY_ELEMENTARY)  /* 0.0.3 implementation, see elem_mw.cpp */
 /*======== Transcendentals (delegate to dd_real) ========*/
 ds_real exp(const ds_real &a)  { return ds_from_dd(exp (dd_from_ds(a))); }
 ds_real log(const ds_real &a)  {
@@ -186,6 +191,21 @@ void    sincos(const ds_real &a, ds_real &s, ds_real &c) {
   s = ds_from_dd(ds);
   c = ds_from_dd(dc);
 }
+/* functions that are new in 0.0.4 for ds_real: promote to dd_real */
+ds_real expm1(const ds_real &a) { return ds_from_dd(expm1(dd_from_ds(a))); }
+ds_real asin(const ds_real &a) { return ds_from_dd(asin(dd_from_ds(a))); }
+ds_real acos(const ds_real &a) { return ds_from_dd(acos(dd_from_ds(a))); }
+ds_real atan(const ds_real &a) { return ds_from_dd(atan(dd_from_ds(a))); }
+ds_real sinh(const ds_real &a) { return ds_from_dd(sinh(dd_from_ds(a))); }
+ds_real cosh(const ds_real &a) { return ds_from_dd(cosh(dd_from_ds(a))); }
+ds_real tanh(const ds_real &a) { return ds_from_dd(tanh(dd_from_ds(a))); }
+ds_real asinh(const ds_real &a) { return ds_from_dd(asinh(dd_from_ds(a))); }
+ds_real acosh(const ds_real &a) { return ds_from_dd(acosh(dd_from_ds(a))); }
+ds_real atanh(const ds_real &a) { return ds_from_dd(atanh(dd_from_ds(a))); }
+ds_real log1p(const ds_real &a) { return ds_from_dd(log1p(dd_from_ds(a))); }
+ds_real atan2(const ds_real &y, const ds_real &x) { return ds_from_dd(atan2(dd_from_ds(y), dd_from_ds(x))); }
+void    sincosh(const ds_real &a, ds_real &s, ds_real &c) { s = sinh(a); c = cosh(a); }
+#endif /* DTQ_LEGACY_ELEMENTARY */
 
 /*======== Polyeval / Polyroot ========*/
 ds_real polyeval(const ds_real *c, int n, const ds_real &x) {

@@ -284,6 +284,7 @@ QD_API qd_real exp(const qd_real &a);
 QD_API qd_real expm1(const qd_real &a);
 QD_API qd_real log(const qd_real &a);
 QD_API qd_real log10(const qd_real &a);
+QD_API qd_real log1p(const qd_real &a);   /* log(1 + a), new in dtq 0.0.4 */
 
 QD_API qd_real sinh(const qd_real &a);
 QD_API qd_real cosh(const qd_real &a);

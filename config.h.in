@@ -1,5 +1,8 @@
 /* config.h.in.  Generated from configure.ac by autoheader.  */
 
+/* Define to 1 to build the dtq 0.0.3 elementary functions. */
+#undef DTQ_LEGACY_ELEMENTARY
+
 /* Define to 1 if your system has the clock_gettime function. */
 #undef HAVE_CLOCK_GETTIME
 

@@ -598,6 +598,7 @@ qd_real pow(const qd_real &a, int n) {
   return s;
 }
 
+#if defined(DTQ_LEGACY_ELEMENTARY)  /* 0.0.3 implementation, see elem_mw.cpp */
 qd_real pow(const qd_real &a, const qd_real &b) {
   /* Edge cases follow MPFR/IEEE pow semantics so that callers probing an
      endpoint singularity (t^p with t -> 0) get finite answers instead of
@@ -609,6 +610,7 @@ qd_real pow(const qd_real &a, const qd_real &b) {
   }
   return exp(b * log(a));
 }
+#endif /* DTQ_LEGACY_ELEMENTARY */
 
 qd_real npwr(const qd_real &a, int n) {
   return pow(a, n);
@@ -1290,6 +1292,7 @@ static const qd_real exp_table_8192[131] = {
           -3.42981822395008316e-33, -1.55717086190643359e-49)
 };
 
+#if defined(DTQ_LEGACY_ELEMENTARY)  /* 0.0.3 implementation, see elem_mw.cpp */
 qd_real exp(const qd_real &a) {
   /* Two-level table-driven reduction (same idea as the sin/cos tables):
 
@@ -2868,6 +2871,7 @@ qd_real atan2(const qd_real &y, const qd_real &x) {
 
   return z;
 }
+#endif /* DTQ_LEGACY_ELEMENTARY */
 
 
 qd_real drem(const qd_real &a, const qd_real &b) {
@@ -2881,6 +2885,7 @@ qd_real divrem(const qd_real &a, const qd_real &b, qd_real &r) {
   return n;
 }
 
+#if defined(DTQ_LEGACY_ELEMENTARY)  /* 0.0.3 implementation, see elem_mw.cpp */
 qd_real tan(const qd_real &a) {
   qd_real s, c;
   sincos(a, s, c);
@@ -3005,6 +3010,7 @@ qd_real atanh(const qd_real &a) {
 
   return mul_pwr2(log((1.0 + a) / (1.0 - a)), 0.5);
 }
+#endif /* DTQ_LEGACY_ELEMENTARY */
 
 QD_API qd_real fmod(const qd_real &a, const qd_real &b) {
   qd_real n = aint(a / b);
@@ -3105,6 +3111,7 @@ qd_real qd_real::debug_rand() {
   return a;
 }
 
+#if defined(DTQ_LEGACY_ELEMENTARY)  /* 0.0.3 implementation, see elem_mw.cpp */
 /* ====================================================================
    Native triple-double transcendental functions (dtq 0.0.3+quad).
 
@@ -3580,3 +3587,4 @@ td_real cosh(const td_real &a) {
   td_real ea = exp(a);
   return mul_pwr2(ea + inv(ea), 0.5);
 }
+#endif /* DTQ_LEGACY_ELEMENTARY */

@@ -170,6 +170,44 @@ if test "$enable_debug" = "yes"; then
   CXXFLAGS="$CXXFLAGS -g"
 fi
 
+# --enable-legacy-elementary: build the 0.0.3 elementary functions instead
+# of the 0.0.4 table-driven ones (src/elem_dd.cpp, src/elem_mw.cpp).  The
+# new multi-word kernels use GCC/Clang builtins, so other compilers get the
+# legacy implementations automatically.
+AC_ARG_ENABLE([legacy-elementary],
+  AS_HELP_STRING([--enable-legacy-elementary],
+    [use the dtq 0.0.3 elementary functions instead of the 0.0.4 ones [[default=no]]]))
+if test "x$enable_legacy_elementary" != "xyes" && test "$GCC" != "yes"; then
+  AC_MSG_WARN([the 0.0.4 elementary functions need a GCC-compatible compiler; using the legacy ones])
+  enable_legacy_elementary=yes
+fi
+# The multi-word kernels (src/mw/) are C++17 (if constexpr).  GCC >= 11 and
+# Clang >= 16 default to it; older ones get -std=gnu++17 if they accept it.
+if test "x$enable_legacy_elementary" != "xyes"; then
+  AC_LANG_PUSH([C++])
+  AC_MSG_CHECKING([whether $CXX accepts C++17 (if constexpr)])
+  AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[template <int N> int f() { if constexpr (N > 0) return N; else return 0; }]],
+                                     [[return f<1>() - 1;]])],
+    [AC_MSG_RESULT([yes])],
+    [saved_CXXFLAGS="$CXXFLAGS"
+     CXXFLAGS="$CXXFLAGS -std=gnu++17"
+     AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[template <int N> int f() { if constexpr (N > 0) return N; else return 0; }]],
+                                        [[return f<1>() - 1;]])],
+       [AC_MSG_RESULT([with -std=gnu++17])],
+       [AC_MSG_RESULT([no])
+        CXXFLAGS="$saved_CXXFLAGS"
+        AC_MSG_WARN([the 0.0.4 elementary functions need C++17; using the legacy ones])
+        enable_legacy_elementary=yes])])
+  AC_LANG_POP([C++])
+fi
+AC_MSG_CHECKING([which elementary functions to build])
+if test "x$enable_legacy_elementary" = "xyes"; then
+  AC_DEFINE([DTQ_LEGACY_ELEMENTARY], [1], [Define to 1 to build the dtq 0.0.3 elementary functions.])
+  AC_MSG_RESULT([legacy (0.0.3)])
+else
+  AC_MSG_RESULT([table-driven (0.0.4)])
+fi
+
 # --enable-fma
 AC_ARG_ENABLE(enable_fma, AC_HELP_STRING(--enable-fma, [use fused multiply-add/subtract (auto,gnu,ia64,c99,ibm,compiler).  Use this option with care.  [[default=auto]]]))
 if test "x$enable_fma" = "x"; then

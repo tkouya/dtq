@@ -137,10 +137,12 @@ am__uninstall_files_from_dir = { \
 am__installdirs = "$(DESTDIR)$(libdir)"
 LTLIBRARIES = $(lib_LTLIBRARIES)
 libqd_la_LIBADD =
-am__objects_1 = c_dd.lo c_qd.lo c_td.lo dd_real.lo dd_const.lo fpu.lo \
+am__objects_1 = elem_dd.lo elem_mw.lo dd_core_exp.lo dd_core_sincos.lo \
+	dd_core_log.lo dd_core_atan.lo
+am__objects_2 = c_dd.lo c_qd.lo c_td.lo dd_real.lo dd_const.lo fpu.lo \
 	qd_real.lo qd_const.lo td_real.lo td_const.lo ds_real.lo \
-	ts_real.lo qs_real.lo util.lo bits.lo
-am_libqd_la_OBJECTS = $(am__objects_1)
+	ts_real.lo qs_real.lo util.lo bits.lo $(am__objects_1)
+am_libqd_la_OBJECTS = $(am__objects_2)
 libqd_la_OBJECTS = $(am_libqd_la_OBJECTS)
 AM_V_lt = $(am__v_lt_@AM_V@)
 am__v_lt_ = $(am__v_lt_@AM_DEFAULT_V@)
@@ -163,8 +165,11 @@ depcomp = $(SHELL) $(top_srcdir)/config/depcomp
 am__maybe_remake_depfiles = depfiles
 am__depfiles_remade = ./$(DEPDIR)/bits.Plo ./$(DEPDIR)/c_dd.Plo \
 	./$(DEPDIR)/c_qd.Plo ./$(DEPDIR)/c_td.Plo \
-	./$(DEPDIR)/dd_const.Plo ./$(DEPDIR)/dd_real.Plo \
-	./$(DEPDIR)/ds_real.Plo ./$(DEPDIR)/fpu.Plo \
+	./$(DEPDIR)/dd_const.Plo ./$(DEPDIR)/dd_core_atan.Plo \
+	./$(DEPDIR)/dd_core_exp.Plo ./$(DEPDIR)/dd_core_log.Plo \
+	./$(DEPDIR)/dd_core_sincos.Plo ./$(DEPDIR)/dd_real.Plo \
+	./$(DEPDIR)/ds_real.Plo ./$(DEPDIR)/elem_dd.Plo \
+	./$(DEPDIR)/elem_mw.Plo ./$(DEPDIR)/fpu.Plo \
 	./$(DEPDIR)/qd_const.Plo ./$(DEPDIR)/qd_real.Plo \
 	./$(DEPDIR)/qs_real.Plo ./$(DEPDIR)/td_const.Plo \
 	./$(DEPDIR)/td_real.Plo ./$(DEPDIR)/ts_real.Plo \
@@ -362,7 +367,18 @@ top_srcdir = @top_srcdir@
 SRC = c_dd.cpp c_qd.cpp c_td.cpp dd_real.cpp dd_const.cpp \
       fpu.cpp qd_real.cpp qd_const.cpp td_real.cpp td_const.cpp \
       ds_real.cpp ts_real.cpp qs_real.cpp \
-      util.cpp bits.cpp util.h
+      util.cpp bits.cpp util.h \
+      $(ELEM_SRC)
+
+
+# elementary functions (dtq 0.0.4): double-double kernels, generic
+# multi-word kernels, and the public wrappers
+ELEM_SRC = elem_dd.cpp elem_mw.cpp \
+      dd_core_exp.cpp dd_core_sincos.cpp dd_core_log.cpp dd_core_atan.cpp \
+      dd_core.h dd_core_eft.h dd_core_rot.h \
+      dd_core_exp_tables.h dd_core_sincos_tables.h dd_core_hyp_tables.h \
+      dd_core_log_tables.h dd_core_atan_tables.h dd_core_tiny_tables.h \
+      mw/mw_arith.h mw/mw_elem.h mw/mw_tables.h
 
 lib_LTLIBRARIES = libqd.la
 libqd_la_SOURCES = $(SRC)
@@ -450,8 +466,14 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/c_qd.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/c_td.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/dd_const.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/dd_core_atan.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/dd_core_exp.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/dd_core_log.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/dd_core_sincos.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/dd_real.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ds_real.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/elem_dd.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/elem_mw.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fpu.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/qd_const.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/qd_real.Plo@am__quote@ # am--include-marker
@@ -626,8 +648,14 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/c_qd.Plo
 	-rm -f ./$(DEPDIR)/c_td.Plo
 	-rm -f ./$(DEPDIR)/dd_const.Plo
+	-rm -f ./$(DEPDIR)/dd_core_atan.Plo
+	-rm -f ./$(DEPDIR)/dd_core_exp.Plo
+	-rm -f ./$(DEPDIR)/dd_core_log.Plo
+	-rm -f ./$(DEPDIR)/dd_core_sincos.Plo
 	-rm -f ./$(DEPDIR)/dd_real.Plo
 	-rm -f ./$(DEPDIR)/ds_real.Plo
+	-rm -f ./$(DEPDIR)/elem_dd.Plo
+	-rm -f ./$(DEPDIR)/elem_mw.Plo
 	-rm -f ./$(DEPDIR)/fpu.Plo
 	-rm -f ./$(DEPDIR)/qd_const.Plo
 	-rm -f ./$(DEPDIR)/qd_real.Plo
@@ -686,8 +714,14 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/c_qd.Plo
 	-rm -f ./$(DEPDIR)/c_td.Plo
 	-rm -f ./$(DEPDIR)/dd_const.Plo
+	-rm -f ./$(DEPDIR)/dd_core_atan.Plo
+	-rm -f ./$(DEPDIR)/dd_core_exp.Plo
+	-rm -f ./$(DEPDIR)/dd_core_log.Plo
+	-rm -f ./$(DEPDIR)/dd_core_sincos.Plo
 	-rm -f ./$(DEPDIR)/dd_real.Plo
 	-rm -f ./$(DEPDIR)/ds_real.Plo
+	-rm -f ./$(DEPDIR)/elem_dd.Plo
+	-rm -f ./$(DEPDIR)/elem_mw.Plo
 	-rm -f ./$(DEPDIR)/fpu.Plo
 	-rm -f ./$(DEPDIR)/qd_const.Plo
 	-rm -f ./$(DEPDIR)/qd_real.Plo

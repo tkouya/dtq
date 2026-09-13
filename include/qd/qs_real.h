@@ -229,6 +229,21 @@ QD_API qs_real cos(const qs_real &a);
 QD_API qs_real tan(const qs_real &a);
 QD_API void    sincos(const qs_real &a, qs_real &s, qs_real &c);
 
+/* new in dtq 0.0.4 */
+QD_API qs_real expm1(const qs_real &a);
+QD_API qs_real log1p(const qs_real &a);
+QD_API qs_real asin(const qs_real &a);
+QD_API qs_real acos(const qs_real &a);
+QD_API qs_real atan(const qs_real &a);
+QD_API qs_real atan2(const qs_real &y, const qs_real &x);
+QD_API qs_real sinh(const qs_real &a);
+QD_API qs_real cosh(const qs_real &a);
+QD_API qs_real tanh(const qs_real &a);
+QD_API void    sincosh(const qs_real &a, qs_real &s, qs_real &c);
+QD_API qs_real asinh(const qs_real &a);
+QD_API qs_real acosh(const qs_real &a);
+QD_API qs_real atanh(const qs_real &a);
+
 QD_API std::ostream &operator<<(std::ostream &s, const qs_real &a);
 QD_API std::istream &operator>>(std::istream &s, qs_real &a);
 
