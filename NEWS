@@ -1,4 +1,4 @@
-Changes for dtq 0.0.4 (in preparation, branch elementary-core)
+Changes for dtq 0.0.4
   - New elementary functions (src/elem_dd.cpp, src/elem_mw.cpp):
       dd_real : table-driven kernels (src/dd_core_*.cpp): two-level table
                 argument reduction, triple-double tables, mixed-precision

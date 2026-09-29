@@ -47,5 +47,7 @@ configure~
 /tests/quadt_test
 /tests/huge
 /tests/elem_bench
+/tests/elem_test
+/tests/fma_netlist_test
 /tests/*.log
 /tests/*.trs

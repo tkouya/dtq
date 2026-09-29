@@ -1,6 +1,6 @@
 # dtq: Double-double, Triple-double, and Quadruple-double precision arithmetic on CPU
 ================================================
-DTQ Version 0.0.3
+DTQ Version 0.0.4
 Copyright (C) 2026 Tomonori Kouya
 based on QD library Version 2.13
 ================================================
@@ -32,7 +32,7 @@ A short usage guide is shipped under [docs/](docs/):
 
 For the GPU (CUDA) counterpart, see the separate `gdtq` package.
 
-**0.0.4 (in preparation):** new table-driven elementary functions for all
+**New in 0.0.4:** new table-driven elementary functions for all
 six classes (dd_real max. error < 5 u^2, td/qd 6.3 u^3 / 5.6 u^4, 1.6-24x
 faster than 0.0.3) and the new functions log1p (all classes) and
 expm1 / log1p / asin / acos / atan / atan2 / sinh / cosh / tanh / sincosh /

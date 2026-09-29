@@ -3,7 +3,7 @@
 CPU 上で多倍長浮動小数点演算を行うライブラリ `dtq`（QD 2.13 派生）を、
 自分のプロジェクトから利用するときの簡易リファレンスです。
 
-対象バージョン: **dtq-0.0.3**
+対象バージョン: **dtq-0.0.4**
 
 GPU（CUDA）版は別パッケージ `gdtq` を参照してください。
 
@@ -145,10 +145,10 @@ g++ -O2 -ffp-contract=off -I/usr/local/include \
 | 指数・対数 | `exp(a)`、`expm1(a)`、`log(a)`、`log10(a)`、`log1p(a)`（0.0.4）、`pow(a, b)` |
 | 三角関数 | `sin(a)`、`cos(a)`、`tan(a)`、`asin(a)`、`acos(a)`、`atan(a)`、`atan2(y, x)`、`sincos(a, s, c)` |
 | 双曲線 | `sinh(a)`、`cosh(a)`、`tanh(a)`、`asinh(a)`、`acosh(a)`、`atanh(a)`、`sincosh(a, s, c)` |
-
-0.0.4（準備中）では，これらはすべてfloatベースのクラスでも使用可能となり，テーブル駆動型の新実装に置き換わっている（dd_realの最大誤差は5 u^2未満，td_real／qd_realは6.3 u^3／5.6 u^4）．`--enable-legacy-elementary`を指定すると0.0.3の実装に戻る．
 | 入出力 | `std::cout << a`、`std::cin >> a`、`a.to_string(precision)`、`X_real("123.456")` |
 | 述語 | `a.is_zero()`、`a.is_one()`、`a.is_positive()`、`a.is_negative()`、`a.isnan()`、`a.isinf()`、`a.isfinite()` |
+
+0.0.4では，これらはすべてfloatベースのクラスでも使用可能となり，テーブル駆動型の新実装に置き換わっている（dd_realの最大誤差は5 u^2未満，td_real／qd_realは6.3 u^3／5.6 u^4）．`--enable-legacy-elementary`を指定すると0.0.3の実装に戻る．
 
 ### 3.3b 分岐なし積和演算（fused multiply-add, 0.0.3 で追加）
 
