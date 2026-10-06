@@ -1,3 +1,12 @@
+Changes since dtq 0.0.4 (bug fix)
+  - sinh/cosh of td_real, qd_real, ts_real and qs_real (src/mw/mw_elem.h):
+    the switch to e^|x|/2 for large arguments used the fixed thresholds
+    40 (double words) and 20 (float words), which are correct only for the
+    two-word types.  e^{-2x} is negligible only for x > K p ln2 / 2, so the
+    thresholds are now 20 K and 10 K.  Before the fix the error reached
+    1.3e13 ulp for td_real (x in [40, 52.75]) and 1.2e29 ulp for qd_real
+    (x in [40, 71]); after it, at most 1.0 / 0.51 ulp on [0.25, 300].
+
 Changes for dtq 0.0.4
   - New elementary functions (src/elem_dd.cpp, src/elem_mw.cpp):
       dd_real : table-driven kernels (src/dd_core_*.cpp): two-level table
