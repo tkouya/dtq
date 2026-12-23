@@ -20,6 +20,7 @@
 
 #include "config.h"
 #include <qd/td_real.h>
+#include <qd/dtq_divsqrt.h>
 #include "util.h"
 
 #include <qd/bits.h>
@@ -668,9 +669,11 @@ td_real td_real::fma_div(const td_real &a, const td_real &b) {
 
   q3 = r[0] / b[0];
 
-  renorm3(q0, q1, q2, q3);
-
-  return td_real(q0, q1, q2);
+  /* branch-free renormalisation: 3 bottom-up TwoSum sweeps over (q0..q3), keep 3 words.
+     With it this routine is exactly the one proved in rocq/DivTW.v (77 u^3, output premise H). */
+  double q[4] = {q0, q1, q2, q3}, z[3];
+  dtq_proved::renorm_kp1<double, 3>(q, z);
+  return td_real(z[0], z[1], z[2]);
 }
 
 QD_API td_real sqrt(const td_real &a) {

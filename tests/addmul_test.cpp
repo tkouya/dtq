@@ -10,6 +10,9 @@
  * computed exactly with an expansion (Shewchuk grow-expansion) in binary64; float words
  * and their products are exact in binary64.  The inputs avoid underflow, which the
  * product theorems exclude.
+ *
+ * td_real / qd_real operator/ must also be BIT FOR BIT the division proved in rocq/DivTW.v,
+ * rocq/DivQW.v (dtq_divsqrt.h divk): 77 u^3, 310 u^4, output premise H.
  */
 #include <cstdio>
 #include <cmath>
@@ -23,6 +26,8 @@
 #include <qd/ts_real.h>
 #include <qd/qs_real.h>
 #include <qd/fpu.h>
+#include <qd/dtq_divsqrt.h>
+#include <cstring>
 
 static inline double tsum(double a, double b, double &e) {
   double s = a + b, bb = s - a;
@@ -152,6 +157,22 @@ template <class R, class T, int K> struct Check {
   }
 };
 
+/* td_real / qd_real operator/ == dtq_proved::divk (the proved division), bitwise */
+template <class R, class T, int K> static bool div_check(const char *nm, long N, std::mt19937_64 &g) {
+  Check<R, T, K> c(nm, 53, -20, 20, g);
+  long d = 0, h = 0;
+  for (long i = 0; i < N; i++) {
+    R a = c.rnd(c.lead()), b = c.rnd(c.lead());
+    R z = a / b, p;
+    dtq_proved::divk<T, K>(a.x, b.x, p.x);
+    if (std::memcmp(&z, &p, sizeof(R)) != 0) d++;
+    if (!c.outH(z)) h++;
+  }
+  std::printf("%-8s %8ld cases  operator/ == proved divk: %ld differ, output-H violations %ld  %s\n",
+              nm, N, d, h, (d == 0 && h == 0) ? "ok" : "FAIL");
+  return d == 0 && h == 0;
+}
+
 int main(int argc, char **argv) {
   unsigned int old_cw;
   fpu_fix_start(&old_cw);
@@ -164,6 +185,8 @@ int main(int argc, char **argv) {
   { Check<ds_real, float, 2> c("ds_real", 24, 0, 20, g); for (long i = 0; i < N; i++) c.one(); ok &= c.report(); }
   { Check<ts_real, float, 3> c("ts_real", 24, 10, 20, g); for (long i = 0; i < N; i++) c.one(); ok &= c.report(); }
   { Check<qs_real, float, 4> c("qs_real", 24, 20, 30, g); for (long i = 0; i < N; i++) c.one(); ok &= c.report(); }
+  ok &= div_check<td_real, double, 3>("td_real", N, g);
+  ok &= div_check<qd_real, double, 4>("qd_real", N, g);
   fpu_fix_end(&old_cw);
   return ok ? 0 : 1;
 }

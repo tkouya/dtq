@@ -20,6 +20,7 @@
 
 #include "config.h"
 #include <qd/qd_real.h>
+#include <qd/dtq_divsqrt.h>
 #include <qd/td_real.h>   /* sqrt() refines through td_real precision */
 #include "util.h"
 
@@ -769,9 +770,11 @@ qd_real qd_real::fma_div(const qd_real &a, const qd_real &b) {
 
   q4 = r[0] / b[0];
 
-  ::renorm(q0, q1, q2, q3, q4);
-
-  return qd_real(q0, q1, q2, q3);
+  /* branch-free renormalisation: 4 bottom-up TwoSum sweeps over (q0..q4), keep 4 words.
+     With it this routine is exactly the one proved in rocq/DivQW.v (310 u^4, output premise H). */
+  double q[5] = {q0, q1, q2, q3, q4}, z[4];
+  dtq_proved::renorm_kp1<double, 4>(q, z);
+  return qd_real(z[0], z[1], z[2], z[3]);
 }
 
 QD_API qd_real sqrt(const qd_real &a) {

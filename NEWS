@@ -24,8 +24,22 @@ Changes for dtq 0.0.5-dev
     DivDW/TW/QW.v and SqrtDW/TW/QW.v (26u^2/77u^3/310u^4, 31u^2/110u^3/545u^4);
     bitwise identical to acs2026-08 divsqrt.hpp mc_div/mc_sqrt<.,K,1> (2.4M
     cases).  divk_chk/sqrtk_chk report whether the no-underflow hypotheses
-    of the theorems hold for the computed values.  The class operators /
-    and sqrt() are NOT changed yet (still 0.0.4).
+    of the theorems hold for the computed values.
+  - td_real / qd_real operator/ (fma_div): the branchy QD renormalisation
+    (renorm3 / renorm) of the quotient digits is replaced by the branch-free
+    K TwoSum sweeps (renorm_kp1).  The routine is then bit for bit the
+    division proved in rocq/DivTW.v / DivQW.v: 77 u^3 / 310 u^4 |a/b|, output
+    premise H (tests/addmul_test checks operator/ == divk, 200000 cases each).
+    Speed unchanged (renorm_kp1 loops are now unrolled: DTQ_PV_UNROLL).
+  - The DEFAULT dd_real / ds_real division and square root are proved as they
+    are (no code change; bf_lean/rocq):
+      dd operator/ (fma_div)  DivDWFast.v    22 u^2 |a/b|,    output premise H
+      dd sqrt (Karp, 1 step)  SqrtDWFast.v   40 u^2 sqrt(a),  output premise H
+      ds operator/ (fma_div)  DivDWQ2.v      28 u^2 |a/b|,    output premise H
+      ds sqrt (mw::sqrt<2>)   SqrtDWHeron.v   6 u^2 sqrt(a),  output premise H
+    (inputs premise U, no underflow of the intermediate values).
+    ts_real / qs_real division and the td/qd/ts/qs square roots are not
+    proved yet.
   - TEST USE: ball / and sqrt (ball_div, ball_sqrt; Rocq: BallDivSqrt.v,
     BallQWDivSqrt.v).  Radius +Inf if the divisor ball may contain 0, the
     sqrt ball may contain negatives, or a no-underflow hypothesis fails
