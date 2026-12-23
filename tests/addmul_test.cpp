@@ -173,8 +173,8 @@ template <class R, class T, int K> static bool div_check(const char *nm, long N,
   return d == 0 && h == 0;
 }
 
-/* ts_real / qs_real operator/: K quotient digits by the branch-free FMA, then K-1 bottom-up
-   TwoSum sweeps (reference written out here); must agree bitwise and satisfy output premise H */
+/* ts_real / qs_real operator/: K quotient digits by the class FMA, then renorm_kp1 K of
+   (q_0, ..., q_{K-1}, 0) as in rocq/DivTWS.v / DivQWS.v; must agree bitwise and satisfy premise H */
 static ts_real fma_step(const ts_real &b, float q, const ts_real &r) { return tw_fma(b, q, r); }
 static qs_real fma_step(const qs_real &b, float q, const qs_real &r) { return qw_fma(b, q, r); }
 template <class R, class T, int K> static void ref_divk_short(const R &a, const R &b, R &z) {
@@ -183,9 +183,10 @@ template <class R, class T, int K> static void ref_divk_short(const R &a, const 
     q[i] = r.x[0] / b.x[0];
     if (i + 1 < K) r = fma_step(b, -q[i], r);
   }
-  for (int p = 0; p < K - 1; p++)
-    for (int i = K - 2; i >= 0; i--) { T e; q[i] = dtq_proved::two_sum<T>(q[i], q[i + 1], e); q[i + 1] = e; }
-  for (int i = 0; i < K; i++) z.x[i] = q[i];
+  T v[K + 1];                       /* rocq/DivTWS.v, DivQWS.v: renorm_kp1 K [q_0; ...; q_{K-1}; 0] */
+  for (int i = 0; i < K; i++) v[i] = q[i];
+  v[K] = 0;
+  dtq_proved::renorm_kp1<T, K>(v, z.x);
 }
 template <class R, class T, int K> static bool div_check_short(const char *nm, int lo, int hi, long N, std::mt19937_64 &g) {
   Check<R, T, K> c(nm, 24, lo, hi, g);
@@ -197,7 +198,7 @@ template <class R, class T, int K> static bool div_check_short(const char *nm, i
     if (std::memcmp(&z, &p, sizeof(R)) != 0) d++;
     if (!c.outH(z)) h++;
   }
-  std::printf("%-8s %8ld cases  operator/ == K digits + K-1 TwoSum sweeps: %ld differ, output-H violations %ld  %s\n",
+  std::printf("%-8s %8ld cases  operator/ == DivTWS/DivQWS (K digits, renorm_kp1): %ld differ, output-H violations %ld  %s\n",
               nm, N, d, h, (d == 0 && h == 0) ? "ok" : "FAIL");
   return d == 0 && h == 0;
 }

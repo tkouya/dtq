@@ -530,8 +530,10 @@ inline ts_real ts_real::fma_div(const ts_real &a, const ts_real &b) {
   r = tw_fma(b, -q1, r);
   q2 = r[0] / b[0];
 
-  /* branch-free renormalisation: 2 bottom-up TwoSum sweeps over (q0,q1,q2) */
-  for (int p = 0; p < 2; p++) {
+  /* branch-free renormalisation: 3 bottom-up TwoSum sweeps over (q0,q1,q2), i.e. renorm_kp1 3 of
+     (q0,q1,q2,0) (the TwoSum with the trailing 0 is exact).  Proved in rocq/DivTWS.v:
+     114 u^3 |a/b|, output premise H (any symmetric tie rule). */
+  for (int p = 0; p < 3; p++) {
     q1 = qs::two_sum(q1, q2, q2);
     q0 = qs::two_sum(q0, q1, q1);
   }

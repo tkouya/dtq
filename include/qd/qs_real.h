@@ -703,8 +703,10 @@ inline qs_real qs_real::fma_div(const qs_real &a, const qs_real &b) {
   r = qw_fma(b, -q2, r);
   q3 = r[0] / b[0];
 
-  /* branch-free renormalisation: 3 bottom-up TwoSum sweeps over (q0..q3) */
-  for (int p = 0; p < 3; p++) {
+  /* branch-free renormalisation: 4 bottom-up TwoSum sweeps over (q0..q3), i.e. renorm_kp1 4 of
+     (q0,..,q3,0) (the TwoSum with the trailing 0 is exact).  Proved in rocq/DivQWS.v:
+     437 u^4 |a/b|, output premise H (ties to even). */
+  for (int p = 0; p < 4; p++) {
     q2 = qs::two_sum(q2, q3, q3);
     q1 = qs::two_sum(q1, q2, q2);
     q0 = qs::two_sum(q0, q1, q1);
