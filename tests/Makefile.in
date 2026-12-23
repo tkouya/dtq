@@ -89,9 +89,11 @@ POST_UNINSTALL = :
 build_triplet = @build@
 host_triplet = @host@
 TESTS = qd_test$(EXEEXT) pslq_test$(EXEEXT) c_test$(EXEEXT) \
-	fma_test$(EXEEXT) fma_netlist_test$(EXEEXT) elem_test$(EXEEXT)
+	fma_test$(EXEEXT) fma_netlist_test$(EXEEXT) elem_test$(EXEEXT) \
+	addmul_test$(EXEEXT)
 check_PROGRAMS = qd_test$(EXEEXT) pslq_test$(EXEEXT) c_test$(EXEEXT) \
-	fma_test$(EXEEXT) fma_netlist_test$(EXEEXT) elem_test$(EXEEXT)
+	fma_test$(EXEEXT) fma_netlist_test$(EXEEXT) elem_test$(EXEEXT) \
+	addmul_test$(EXEEXT)
 EXTRA_PROGRAMS = qd_timer$(EXEEXT) quadt_test$(EXEEXT) huge$(EXEEXT) \
 	fma_bench$(EXEEXT)
 subdir = tests
@@ -114,6 +116,14 @@ CONFIG_HEADER = $(top_builddir)/config.h \
 	$(top_builddir)/include/qd/qd_config.h
 CONFIG_CLEAN_FILES =
 CONFIG_CLEAN_VPATH_FILES =
+am_addmul_test_OBJECTS = addmul_test.$(OBJEXT)
+addmul_test_OBJECTS = $(am_addmul_test_OBJECTS)
+addmul_test_LDADD = $(LDADD)
+addmul_test_DEPENDENCIES = $(top_builddir)/src/libqd.la
+AM_V_lt = $(am__v_lt_@AM_V@)
+am__v_lt_ = $(am__v_lt_@AM_DEFAULT_V@)
+am__v_lt_0 = --silent
+am__v_lt_1 = 
 am_c_test_OBJECTS = c_test.$(OBJEXT)
 c_test_OBJECTS = $(am_c_test_OBJECTS)
 c_test_LDADD = $(LDADD)
@@ -122,10 +132,6 @@ am_elem_test_OBJECTS = elem_test.$(OBJEXT)
 elem_test_OBJECTS = $(am_elem_test_OBJECTS)
 elem_test_LDADD = $(LDADD)
 elem_test_DEPENDENCIES = $(top_builddir)/src/libqd.la
-AM_V_lt = $(am__v_lt_@AM_V@)
-am__v_lt_ = $(am__v_lt_@AM_DEFAULT_V@)
-am__v_lt_0 = --silent
-am__v_lt_1 = 
 am_fma_bench_OBJECTS = fma_bench.$(OBJEXT) tictoc.$(OBJEXT)
 fma_bench_OBJECTS = $(am_fma_bench_OBJECTS)
 fma_bench_LDADD = $(LDADD)
@@ -173,12 +179,12 @@ am__v_at_1 =
 DEFAULT_INCLUDES = 
 depcomp = $(SHELL) $(top_srcdir)/config/depcomp
 am__maybe_remake_depfiles = depfiles
-am__depfiles_remade = ./$(DEPDIR)/c_test.Po ./$(DEPDIR)/elem_test.Po \
-	./$(DEPDIR)/fma_bench.Po ./$(DEPDIR)/fma_netlist_test.Po \
-	./$(DEPDIR)/fma_test.Po ./$(DEPDIR)/huge.Po \
-	./$(DEPDIR)/pslq_test.Po ./$(DEPDIR)/qd_test.Po \
-	./$(DEPDIR)/qd_timer.Po ./$(DEPDIR)/quadt_test.Po \
-	./$(DEPDIR)/tictoc.Po
+am__depfiles_remade = ./$(DEPDIR)/addmul_test.Po ./$(DEPDIR)/c_test.Po \
+	./$(DEPDIR)/elem_test.Po ./$(DEPDIR)/fma_bench.Po \
+	./$(DEPDIR)/fma_netlist_test.Po ./$(DEPDIR)/fma_test.Po \
+	./$(DEPDIR)/huge.Po ./$(DEPDIR)/pslq_test.Po \
+	./$(DEPDIR)/qd_test.Po ./$(DEPDIR)/qd_timer.Po \
+	./$(DEPDIR)/quadt_test.Po ./$(DEPDIR)/tictoc.Po
 am__mv = mv -f
 COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
 	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
@@ -216,14 +222,16 @@ AM_V_CXXLD = $(am__v_CXXLD_@AM_V@)
 am__v_CXXLD_ = $(am__v_CXXLD_@AM_DEFAULT_V@)
 am__v_CXXLD_0 = @echo "  CXXLD   " $@;
 am__v_CXXLD_1 = 
-SOURCES = $(c_test_SOURCES) $(elem_test_SOURCES) $(fma_bench_SOURCES) \
+SOURCES = $(addmul_test_SOURCES) $(c_test_SOURCES) \
+	$(elem_test_SOURCES) $(fma_bench_SOURCES) \
 	$(fma_netlist_test_SOURCES) $(fma_test_SOURCES) \
 	$(huge_SOURCES) $(pslq_test_SOURCES) $(qd_test_SOURCES) \
 	$(qd_timer_SOURCES) $(quadt_test_SOURCES)
-DIST_SOURCES = $(c_test_SOURCES) $(elem_test_SOURCES) \
-	$(fma_bench_SOURCES) $(fma_netlist_test_SOURCES) \
-	$(fma_test_SOURCES) $(huge_SOURCES) $(pslq_test_SOURCES) \
-	$(qd_test_SOURCES) $(qd_timer_SOURCES) $(quadt_test_SOURCES)
+DIST_SOURCES = $(addmul_test_SOURCES) $(c_test_SOURCES) \
+	$(elem_test_SOURCES) $(fma_bench_SOURCES) \
+	$(fma_netlist_test_SOURCES) $(fma_test_SOURCES) \
+	$(huge_SOURCES) $(pslq_test_SOURCES) $(qd_test_SOURCES) \
+	$(qd_timer_SOURCES) $(quadt_test_SOURCES)
 am__can_run_installinfo = \
   case $$AM_UPDATE_INFO_DIR in \
     n|no|NO) false;; \
@@ -597,6 +605,7 @@ huge_SOURCES = huge.cpp
 fma_test_SOURCES = fma_test.cpp
 fma_netlist_test_SOURCES = fma_netlist_test.cpp fma_paper_ref.h
 elem_test_SOURCES = elem_test.cpp
+addmul_test_SOURCES = addmul_test.cpp
 fma_bench_SOURCES = fma_bench.cpp tictoc.cpp tictoc.h
 c_test_SOURCES = c_test.c
 c_test_LINK = $(CXXLINK)
@@ -642,6 +651,10 @@ clean-checkPROGRAMS:
 	list=`for p in $$list; do echo "$$p"; done | sed 's/$(EXEEXT)$$//'`; \
 	echo " rm -f" $$list; \
 	rm -f $$list
+
+addmul_test$(EXEEXT): $(addmul_test_OBJECTS) $(addmul_test_DEPENDENCIES) $(EXTRA_addmul_test_DEPENDENCIES) 
+	@rm -f addmul_test$(EXEEXT)
+	$(AM_V_CXXLD)$(CXXLINK) $(addmul_test_OBJECTS) $(addmul_test_LDADD) $(LIBS)
 
 c_test$(EXEEXT): $(c_test_OBJECTS) $(c_test_DEPENDENCIES) $(EXTRA_c_test_DEPENDENCIES) 
 	@rm -f c_test$(EXEEXT)
@@ -689,6 +702,7 @@ mostlyclean-compile:
 distclean-compile:
 	-rm -f *.tab.c
 
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/addmul_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/c_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/elem_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fma_bench.Po@am__quote@ # am--include-marker
@@ -990,6 +1004,13 @@ elem_test.log: elem_test$(EXEEXT)
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
 	"$$tst" $(AM_TESTS_FD_REDIRECT)
+addmul_test.log: addmul_test$(EXEEXT)
+	@p='addmul_test$(EXEEXT)'; \
+	b='addmul_test'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
 .test.log:
 	@p='$<'; \
 	$(am__set_b); \
@@ -1083,7 +1104,8 @@ clean-am: clean-checkPROGRAMS clean-generic clean-libtool \
 	mostlyclean-am
 
 distclean: distclean-am
-		-rm -f ./$(DEPDIR)/c_test.Po
+		-rm -f ./$(DEPDIR)/addmul_test.Po
+	-rm -f ./$(DEPDIR)/c_test.Po
 	-rm -f ./$(DEPDIR)/elem_test.Po
 	-rm -f ./$(DEPDIR)/fma_bench.Po
 	-rm -f ./$(DEPDIR)/fma_netlist_test.Po
@@ -1139,7 +1161,8 @@ install-ps-am:
 installcheck-am:
 
 maintainer-clean: maintainer-clean-am
-		-rm -f ./$(DEPDIR)/c_test.Po
+		-rm -f ./$(DEPDIR)/addmul_test.Po
+	-rm -f ./$(DEPDIR)/c_test.Po
 	-rm -f ./$(DEPDIR)/elem_test.Po
 	-rm -f ./$(DEPDIR)/fma_bench.Po
 	-rm -f ./$(DEPDIR)/fma_netlist_test.Po

@@ -24,6 +24,7 @@
 #endif
 
 #include <cmath>
+#include <qd/dtq_proved.h>
 #include <limits>
 
 namespace qd {

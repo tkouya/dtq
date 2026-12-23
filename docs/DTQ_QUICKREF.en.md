@@ -3,7 +3,7 @@
 A short reference for using `dtq` (a CPU-side multi-precision floating-point
 library derived from QD 2.13) from your own project.
 
-Target version: **dtq-0.0.4**
+Target version: **dtq-0.0.5-dev**
 
 For the GPU (CUDA) counterpart, see the separate `gdtq` package.
 
@@ -157,6 +157,20 @@ In 0.0.4 all of these are available for the float-based
 classes as well, and they are table-driven (dd_real max. error < 5 u^2,
 td_real / qd_real 6.3 u^3 / 5.6 u^4; `--enable-legacy-elementary` restores
 the 0.0.3 implementations).
+
+### 3.3a Proved addition and multiplication (new in 0.0.5-dev)
+
+| Operation | DW / TW / QW flops | proved error bound |
+|---|---|---|
+| `a + b`, `a - b` (Accurate) | 20 / 63 / 124 | 8 u^2 / 48 u^3 / 770 u^4 x \|a+b\| |
+| `fast_add(a, b)`, `fast_sub(a, b)` (Fast) | 11 / 45 / 100 | 4 u^2 / 8 u^3 / 25 u^4 x (\|a\|+\|b\|) |
+| `a * b` | 9 / 42 / 124 | 9 u^2 / 36 u^3 / 116 u^4 x \|ab\| |
+
+The results satisfy |z_{i+1}| <= ulp(z_i)/2 whenever the inputs do (for
+QW addition with ties to even, the default rounding).  The kernels
+(`include/qd/dtq_proved.h`) are generated from the Rocq definitions.
+`-DDTQ_LEGACY_ADDMUL` restores the 0.0.4 routines.  Operations with a
+bare double/float or a shorter type are unchanged.
 
 ### 3.3b Branch-free fused multiply-add (new in 0.0.3)
 

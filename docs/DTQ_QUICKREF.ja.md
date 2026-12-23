@@ -150,6 +150,19 @@ g++ -O2 -ffp-contract=off -I/usr/local/include \
 
 0.0.4では，これらはすべてfloatベースのクラスでも使用可能となり，テーブル駆動型の新実装に置き換わっている（dd_realの最大誤差は5 u^2未満，td_real／qd_realは6.3 u^3／5.6 u^4）．`--enable-legacy-elementary`を指定すると0.0.3の実装に戻る．
 
+### 3.3a 形式証明済みの加算・乗算（0.0.5-dev で追加）
+
+| 演算 | DW / TW / QW の flops | 証明済みの誤差上界 |
+|---|---|---|
+| `a + b`、`a - b`（Accurate 版） | 20 / 63 / 124 | 8u² / 48u³ / 770u⁴ × \|a+b\| |
+| `fast_add(a, b)`、`fast_sub(a, b)`（Fast 版） | 11 / 45 / 100 | 4u² / 8u³ / 25u⁴ × (\|a\|+\|b\|) |
+| `a * b` | 9 / 42 / 124 | 9u² / 36u³ / 116u⁴ × \|ab\| |
+
+入力が |a_{i+1}| ≤ ulp(a_i)/2 を満たせば、結果も満たします（QW 加算は既定の偶数丸めのとき）。
+`include/qd/dtq_proved.h` は Rocq の定義から生成したものです。
+`-DDTQ_LEGACY_ADDMUL` を付けると 0.0.4 の加算・乗算に戻ります。
+double/float や短い型との混合演算は従来のままです。
+
 ### 3.3b 分岐なし積和演算（fused multiply-add, 0.0.3 で追加）
 
 `a * b + c` を 1 個の融合演算として計算するルーチンを全精度クラスに

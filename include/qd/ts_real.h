@@ -304,7 +304,13 @@ inline ts_real ts_real::sloppy_add(const ts_real &a, const ts_real &b) {
 }
 
 inline ts_real operator+(const ts_real &a, const ts_real &b) {
+#ifndef DTQ_LEGACY_ADDMUL
+  float z[3];
+  dtq_proved::acc_add3<float>(a.x, b.x, z);
+  return ts_real(z[0], z[1], z[2]);
+#else
   return ts_real::sloppy_add(a, b);
+#endif /* DTQ_LEGACY_ADDMUL */
 }
 inline ts_real operator+(const ts_real &a, const ds_real &b) {
   return a + ts_real(b);
@@ -344,7 +350,13 @@ inline ts_real ts_real::sloppy_mul(const ts_real &a, const ts_real &b) {
   return ts_real(p0, p1, p2);
 }
 inline ts_real operator*(const ts_real &a, const ts_real &b) {
+#ifndef DTQ_LEGACY_ADDMUL
+  float z[3];
+  dtq_proved::mul3<float>(a.x, b.x, z);
+  return ts_real(z[0], z[1], z[2]);
+#else
   return ts_real::sloppy_mul(a, b);
+#endif /* DTQ_LEGACY_ADDMUL */
 }
 
 inline ts_real mul_pwr2(const ts_real &a, float b) {
@@ -635,5 +647,19 @@ inline ts_real ts_real::rand() { return tsrand(); }
 
 inline ts_real max(const ts_real &a, const ts_real &b) { return (a > b) ? a : b; }
 inline ts_real min(const ts_real &a, const ts_real &b) { return (a < b) ? a : b; }
+
+
+/* Fast version of the addition (FMA-type network, error bound C u^3 (|a|+|b|),
+   output premise H; proved in rocq/FMAAdd.v).  operator+ is the Accurate version. */
+inline ts_real fast_add(const ts_real &a, const ts_real &b) {
+  float z[3];
+  dtq_proved::fast_add3<float>(a.x, b.x, z);
+  return ts_real(z[0], z[1], z[2]);
+}
+inline ts_real fast_sub(const ts_real &a, const ts_real &b) {
+  float nb[3] = {-b.x[0], -b.x[1], -b.x[2]}, z[3];
+  dtq_proved::fast_add3<float>(a.x, nb, z);
+  return ts_real(z[0], z[1], z[2]);
+}
 
 #endif /* _QD_TS_REAL_H */

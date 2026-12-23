@@ -327,12 +327,18 @@ inline td_real td_real::bf_add(const td_real &a, const td_real &b) {
 
 /* triple-double + triple-double */
 inline td_real operator+(const td_real &a, const td_real &b) {
+#ifndef DTQ_LEGACY_ADDMUL
+  double z[3];
+  dtq_proved::acc_add3<double>(a.x, b.x, z);
+  return td_real(z[0], z[1], z[2]);
+#else
 #ifndef QD_IEEE_ADD
   //return td_real::sloppy_add(a, b);
   return td_real::bf_add(a, b);
 #else
   return td_real::ieee_add(a, b);
 #endif
+#endif /* DTQ_LEGACY_ADDMUL */
 }
 
 /********** Self-Additions ************/
@@ -550,6 +556,11 @@ inline td_real td_real::bf_mul(const td_real &a, const td_real &b) {
 }
 
 inline td_real operator*(const td_real &a, const td_real &b) {
+#ifndef DTQ_LEGACY_ADDMUL
+  double z[3];
+  dtq_proved::mul3<double>(a.x, b.x, z);
+  return td_real(z[0], z[1], z[2]);
+#else
 #ifdef QD_SLOPPY_MUL
   //return td_real::sloppy_mul(a, b);
   return td_real::bf_mul(a, b);
@@ -557,6 +568,7 @@ inline td_real operator*(const td_real &a, const td_real &b) {
   return td_real::accurate_mul(a, b);
   //return td_real::bf_mul(a, b);
 #endif
+#endif /* DTQ_LEGACY_ADDMUL */
 }
 
 /* TW-FMA  z = a * b + c   (72 flops)
@@ -1036,6 +1048,20 @@ inline td_real td_real::rand() {
 inline td_real ldexp(const td_real &a, int n) {
   return td_real(std::ldexp(a[0], n), std::ldexp(a[1], n),
                  std::ldexp(a[2], n));
+}
+
+
+/* Fast version of the addition (FMA-type network, error bound C u^3 (|a|+|b|),
+   output premise H; proved in rocq/FMAAdd.v).  operator+ is the Accurate version. */
+inline td_real fast_add(const td_real &a, const td_real &b) {
+  double z[3];
+  dtq_proved::fast_add3<double>(a.x, b.x, z);
+  return td_real(z[0], z[1], z[2]);
+}
+inline td_real fast_sub(const td_real &a, const td_real &b) {
+  double nb[3] = {-b.x[0], -b.x[1], -b.x[2]}, z[3];
+  dtq_proved::fast_add3<double>(a.x, nb, z);
+  return td_real(z[0], z[1], z[2]);
 }
 
 #endif /* _QD_TD_INLINE_H */

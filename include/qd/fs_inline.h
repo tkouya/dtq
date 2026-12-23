@@ -11,6 +11,7 @@
 #define _QD_FS_INLINE_H
 
 #include <cmath>
+#include <qd/dtq_proved.h>
 #include <limits>
 #include <qd/qd_config.h>
 

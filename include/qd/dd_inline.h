@@ -65,11 +65,17 @@ inline dd_real dd_real::sloppy_add(const dd_real &a, const dd_real &b) {
 }
 
 inline dd_real operator+(const dd_real &a, const dd_real &b) {
+#ifndef DTQ_LEGACY_ADDMUL
+  double z[2];
+  dtq_proved::acc_add2<double>(a.x, b.x, z);
+  return dd_real(z[0], z[1]);
+#else
 #ifndef QD_IEEE_ADD
   return dd_real::sloppy_add(a, b);
 #else
   return dd_real::ieee_add(a, b);
 #endif
+#endif /* DTQ_LEGACY_ADDMUL */
 }
 
 /* double + double-double */
@@ -90,6 +96,10 @@ inline dd_real &dd_real::operator+=(double a) {
 
 /* double-double += double-double */
 inline dd_real &dd_real::operator+=(const dd_real &a) {
+#ifndef DTQ_LEGACY_ADDMUL
+  *this = *this + a;
+  return *this;
+#else
 #ifndef QD_IEEE_ADD
   double s, e;
   s = qd::two_sum(x[0], a.x[0], e);
@@ -107,6 +117,7 @@ inline dd_real &dd_real::operator+=(const dd_real &a) {
   x[0] = qd::quick_two_sum(s1, s2, x[1]);
   return *this;
 #endif
+#endif /* DTQ_LEGACY_ADDMUL */
 }
 
 /*********** Subtractions ************/
@@ -128,6 +139,11 @@ inline dd_real operator-(const dd_real &a, double b) {
 
 /* double-double - double-double */
 inline dd_real operator-(const dd_real &a, const dd_real &b) {
+#ifndef DTQ_LEGACY_ADDMUL
+  double nb[2] = {-b.x[0], -b.x[1]}, z[2];
+  dtq_proved::acc_add2<double>(a.x, nb, z);
+  return dd_real(z[0], z[1]);
+#else
 #ifndef QD_IEEE_ADD
   double s, e;
   s = qd::two_diff(a.x[0], b.x[0], e);
@@ -145,6 +161,7 @@ inline dd_real operator-(const dd_real &a, const dd_real &b) {
   s1 = qd::quick_two_sum(s1, s2, s2);
   return dd_real(s1, s2);
 #endif
+#endif /* DTQ_LEGACY_ADDMUL */
 }
 
 /* double - double-double */
@@ -168,6 +185,10 @@ inline dd_real &dd_real::operator-=(double a) {
 
 /* double-double -= double-double */
 inline dd_real &dd_real::operator-=(const dd_real &a) {
+#ifndef DTQ_LEGACY_ADDMUL
+  *this = *this - a;
+  return *this;
+#else
 #ifndef QD_IEEE_ADD
   double s, e;
   s = qd::two_diff(x[0], a.x[0], e);
@@ -185,6 +206,7 @@ inline dd_real &dd_real::operator-=(const dd_real &a) {
   x[0] = qd::quick_two_sum(s1, s2, x[1]);
   return *this;
 #endif
+#endif /* DTQ_LEGACY_ADDMUL */
 }
 
 /*********** Unary Minus ***********/
@@ -222,12 +244,18 @@ inline dd_real operator*(const dd_real &a, double b) {
 
 /* double-double * double-double */
 inline dd_real operator*(const dd_real &a, const dd_real &b) {
+#ifndef DTQ_LEGACY_ADDMUL
+  double z[2];
+  dtq_proved::mul2<double>(a.x, b.x, z);
+  return dd_real(z[0], z[1]);
+#else
   double p1, p2;
 
   p1 = qd::two_prod(a.x[0], b.x[0], p2);
   p2 += (a.x[0] * b.x[1] + a.x[1] * b.x[0]);
   p1 = qd::quick_two_sum(p1, p2, p2);
   return dd_real(p1, p2);
+#endif /* DTQ_LEGACY_ADDMUL */
 }
 
 /* double * double-double */
@@ -247,12 +275,17 @@ inline dd_real &dd_real::operator*=(double a) {
 
 /* double-double *= double-double */
 inline dd_real &dd_real::operator*=(const dd_real &a) {
+#ifndef DTQ_LEGACY_ADDMUL
+  *this = *this * a;
+  return *this;
+#else
   double p1, p2;
   p1 = qd::two_prod(x[0], a.x[0], p2);
   p2 += a.x[1] * x[0];
   p2 += a.x[0] * x[1];
   x[0] = qd::quick_two_sum(p1, p2, x[1]);
   return *this;
+#endif /* DTQ_LEGACY_ADDMUL */
 }
 
 /*********** Branch-free fused multiply-add ************/
@@ -730,6 +763,20 @@ inline int to_int(const dd_real &a) {
 /* Random number generator */
 inline dd_real dd_real::rand() {
   return ddrand();
+}
+
+
+/* Fast version of the addition (FMA-type network, error bound C u^2 (|a|+|b|),
+   output premise H; proved in rocq/FMAAdd.v).  operator+ is the Accurate version. */
+inline dd_real fast_add(const dd_real &a, const dd_real &b) {
+  double z[2];
+  dtq_proved::fast_add2<double>(a.x, b.x, z);
+  return dd_real(z[0], z[1]);
+}
+inline dd_real fast_sub(const dd_real &a, const dd_real &b) {
+  double nb[2] = {-b.x[0], -b.x[1]}, z[2];
+  dtq_proved::fast_add2<double>(a.x, nb, z);
+  return dd_real(z[0], z[1]);
 }
 
 #endif /* _QD_DD_INLINE_H */

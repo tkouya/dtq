@@ -1,3 +1,28 @@
+Changes for dtq 0.0.5-dev
+  - Addition and multiplication of all six classes replaced by branch-free
+    networks whose error bounds and output non-overlap are machine-proved
+    in Rocq/Flocq (round to nearest; see the paper "Formally verified
+    improvements of multi-component multiple-precision arithmetic").
+    include/qd/dtq_proved.h is GENERATED from the Rocq definitions by
+    bf_lean/report/algos/gen_cxx.py and checked bit for bit against them.
+      operator+ / operator- (Accurate, |a+b|-relative):
+        DW 20 flops 8 u^2 |a+b|, TW 63 flops (MultiFloats.jl add333) 48 u^3 |a+b|,
+        QW 124 flops (MultiFloats.jl add444) 770 u^4 |a+b|
+      fast_add / fast_sub (Fast, FMA-type network):
+        DW 11 / TW 45 / QW 100 flops, 4 u^2 / 8 u^3 / 25 u^4 (|a|+|b|)
+      operator* (MultiFloats.jl current networks):
+        DW 9 / TW 42 / QW 124 flops, 9 u^2 / 36 u^3 / 116 u^4 |ab|
+    Every output satisfies |z_{i+1}| <= ulp(z_i)/2 when the inputs do
+    (QW addition: ties to even).  Inputs must be normalized; the
+    multiplications assume that no partial product underflows.
+    The previous TW/QW networks (MultiFloats.jl, April 2025) are not used
+    any more: they have counterexamples to their non-overlap.
+  - -DDTQ_LEGACY_ADDMUL restores the 0.0.4 addition and multiplication.
+  - Mixed operations (X_real op double, td_real op dd_real, ...) are
+    unchanged (not yet proved).
+  - New test tests/addmul_test.cpp (make check): error bounds and output
+    non-overlap of the six classes against an exact expansion reference.
+
 Changes since dtq 0.0.4 (bug fix)
   - sinh/cosh of td_real, qd_real, ts_real and qs_real (src/mw/mw_elem.h):
     the switch to e^|x|/2 for large arguments used the fixed thresholds

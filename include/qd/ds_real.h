@@ -298,7 +298,13 @@ inline ds_real ds_real::ieee_add(const ds_real &a, const ds_real &b) {
 }
 
 inline ds_real operator+(const ds_real &a, const ds_real &b) {
+#ifndef DTQ_LEGACY_ADDMUL
+  float z[2];
+  dtq_proved::acc_add2<float>(a.x, b.x, z);
+  return ds_real(z[0], z[1]);
+#else
   return ds_real::sloppy_add(a, b);
+#endif /* DTQ_LEGACY_ADDMUL */
 }
 
 inline ds_real operator-(const ds_real &a, float b) {
@@ -318,12 +324,18 @@ inline ds_real operator-(float a, const ds_real &b) {
 }
 
 inline ds_real operator-(const ds_real &a, const ds_real &b) {
+#ifndef DTQ_LEGACY_ADDMUL
+  float nb[2] = {-b.x[0], -b.x[1]}, z[2];
+  dtq_proved::acc_add2<float>(a.x, nb, z);
+  return ds_real(z[0], z[1]);
+#else
   float s, e;
   s = qs::two_diff(a.x[0], b.x[0], e);
   e += a.x[1];
   e -= b.x[1];
   s = qs::quick_two_sum(s, e, e);
   return ds_real(s, e);
+#endif /* DTQ_LEGACY_ADDMUL */
 }
 
 inline ds_real operator*(const ds_real &a, float b) {
@@ -337,11 +349,17 @@ inline ds_real operator*(const ds_real &a, float b) {
 inline ds_real operator*(float a, const ds_real &b) { return b * a; }
 
 inline ds_real operator*(const ds_real &a, const ds_real &b) {
+#ifndef DTQ_LEGACY_ADDMUL
+  float z[2];
+  dtq_proved::mul2<float>(a.x, b.x, z);
+  return ds_real(z[0], z[1]);
+#else
   float p1, p2;
   p1 = qs::two_prod(a.x[0], b.x[0], p2);
   p2 += (a.x[0] * b.x[1] + a.x[1] * b.x[0]);
   p1 = qs::quick_two_sum(p1, p2, p2);
   return ds_real(p1, p2);
+#endif /* DTQ_LEGACY_ADDMUL */
 }
 
 inline ds_real mul_pwr2(const ds_real &a, float b) {
@@ -527,11 +545,16 @@ inline ds_real &ds_real::operator+=(float a) {
   return *this;
 }
 inline ds_real &ds_real::operator+=(const ds_real &a) {
+#ifndef DTQ_LEGACY_ADDMUL
+  *this = *this + a;
+  return *this;
+#else
   float s, e;
   s = qs::two_sum(x[0], a.x[0], e);
   e += x[1]; e += a.x[1];
   x[0] = qs::quick_two_sum(s, e, x[1]);
   return *this;
+#endif /* DTQ_LEGACY_ADDMUL */
 }
 inline ds_real &ds_real::operator-=(float a) {
   float s1, s2;
@@ -541,11 +564,16 @@ inline ds_real &ds_real::operator-=(float a) {
   return *this;
 }
 inline ds_real &ds_real::operator-=(const ds_real &a) {
+#ifndef DTQ_LEGACY_ADDMUL
+  *this = *this - a;
+  return *this;
+#else
   float s, e;
   s = qs::two_diff(x[0], a.x[0], e);
   e += x[1]; e -= a.x[1];
   x[0] = qs::quick_two_sum(s, e, x[1]);
   return *this;
+#endif /* DTQ_LEGACY_ADDMUL */
 }
 inline ds_real &ds_real::operator*=(float a) {
   float p1, p2;
@@ -555,12 +583,17 @@ inline ds_real &ds_real::operator*=(float a) {
   return *this;
 }
 inline ds_real &ds_real::operator*=(const ds_real &a) {
+#ifndef DTQ_LEGACY_ADDMUL
+  *this = *this * a;
+  return *this;
+#else
   float p1, p2;
   p1 = qs::two_prod(x[0], a.x[0], p2);
   p2 += a.x[1] * x[0];
   p2 += a.x[0] * x[1];
   x[0] = qs::quick_two_sum(p1, p2, x[1]);
   return *this;
+#endif /* DTQ_LEGACY_ADDMUL */
 }
 inline ds_real &ds_real::operator/=(float a)         { *this = *this / a; return *this; }
 inline ds_real &ds_real::operator/=(const ds_real &a) { *this = *this / a; return *this; }
@@ -648,6 +681,20 @@ inline ds_real ds_real::rand() { return dsrand(); }
 inline ds_real drem(const ds_real &a, const ds_real &b) {
   ds_real n = nint(a / b);
   return a - n * b;
+}
+
+
+/* Fast version of the addition (FMA-type network, error bound C u^2 (|a|+|b|),
+   output premise H; proved in rocq/FMAAdd.v).  operator+ is the Accurate version. */
+inline ds_real fast_add(const ds_real &a, const ds_real &b) {
+  float z[2];
+  dtq_proved::fast_add2<float>(a.x, b.x, z);
+  return ds_real(z[0], z[1]);
+}
+inline ds_real fast_sub(const ds_real &a, const ds_real &b) {
+  float nb[2] = {-b.x[0], -b.x[1]}, z[2];
+  dtq_proved::fast_add2<float>(a.x, nb, z);
+  return ds_real(z[0], z[1]);
 }
 
 #endif /* _QD_DS_REAL_H */

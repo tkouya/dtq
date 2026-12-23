@@ -468,12 +468,18 @@ inline qd_real qd_real::bf_add(const qd_real &a, const qd_real &b) {
 
 /* quad-double + quad-double */
 inline qd_real operator+(const qd_real &a, const qd_real &b) {
+#ifndef DTQ_LEGACY_ADDMUL
+  double z[4];
+  dtq_proved::acc_add4<double>(a.x, b.x, z);
+  return qd_real(z[0], z[1], z[2], z[3]);
+#else
 #ifndef QD_IEEE_ADD
   //return qd_real::sloppy_add(a, b);
   return qd_real::bf_add(a, b);
 #else
   return qd_real::ieee_add(a, b);
 #endif
+#endif /* DTQ_LEGACY_ADDMUL */
 }
 
 
@@ -787,12 +793,18 @@ inline qd_real qd_real::bf_mul(const qd_real &a, const qd_real &b)
 }
 
 inline qd_real operator*(const qd_real &a, const qd_real &b) {
+#ifndef DTQ_LEGACY_ADDMUL
+  double z[4];
+  dtq_proved::mul4<double>(a.x, b.x, z);
+  return qd_real(z[0], z[1], z[2], z[3]);
+#else
 #ifdef QD_SLOPPY_MUL
   //return qd_real::sloppy_mul(a, b);
   return qd_real::bf_mul(a, b);
 #else
   return qd_real::accurate_mul(a, b);
 #endif
+#endif /* DTQ_LEGACY_ADDMUL */
 }
 
 /* QW-FMA  z = a * b + c   (176 flops)
@@ -1410,6 +1422,20 @@ inline qd_real qd_real::rand() {
 inline qd_real ldexp(const qd_real &a, int n) {
   return qd_real(std::ldexp(a[0], n), std::ldexp(a[1], n), 
                  std::ldexp(a[2], n), std::ldexp(a[3], n));
+}
+
+
+/* Fast version of the addition (FMA-type network, error bound C u^4 (|a|+|b|),
+   output premise H; proved in rocq/FMAAdd.v).  operator+ is the Accurate version. */
+inline qd_real fast_add(const qd_real &a, const qd_real &b) {
+  double z[4];
+  dtq_proved::fast_add4<double>(a.x, b.x, z);
+  return qd_real(z[0], z[1], z[2], z[3]);
+}
+inline qd_real fast_sub(const qd_real &a, const qd_real &b) {
+  double nb[4] = {-b.x[0], -b.x[1], -b.x[2], -b.x[3]}, z[4];
+  dtq_proved::fast_add4<double>(a.x, nb, z);
+  return qd_real(z[0], z[1], z[2], z[3]);
 }
 
 #endif /* _QD_QD_INLINE_H */

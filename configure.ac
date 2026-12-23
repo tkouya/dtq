@@ -4,7 +4,7 @@
 define([QD_PATCH_VERSION], 4)
 AC_PREREQ(2.60)
 #AC_INIT(qd, 2.3.QD_PATCH_VERSION, yozo@cs.berkeley.edu)
-AC_INIT(dtq, 0.0.QD_PATCH_VERSION, tkouya@gmail.com)
+AC_INIT(dtq, 0.0.5-dev, tkouya@gmail.com)
 AC_CONFIG_SRCDIR([src/qd_real.cpp])
 AC_CONFIG_MACRO_DIR([m4])
 

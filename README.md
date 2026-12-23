@@ -1,6 +1,6 @@
 # dtq: Double-double, Triple-double, and Quadruple-double precision arithmetic on CPU
 ================================================
-DTQ Version 0.0.4
+DTQ Version 0.0.5-dev
 Copyright (C) 2026 Tomonori Kouya
 based on QD library Version 2.13
 ================================================
@@ -31,6 +31,15 @@ A short usage guide is shipped under [docs/](docs/):
   * [docs/DTQ_QUICKREF.ja.md](docs/DTQ_QUICKREF.ja.md) - Japanese
 
 For the GPU (CUDA) counterpart, see the separate `gdtq` package.
+
+**New in 0.0.5-dev:** addition and multiplication of all six classes
+are now branch-free networks whose error bounds and output non-overlap
+are machine-proved in Rocq/Flocq.  `operator+` is the Accurate version
+(error relative to |a+b|, QW = MultiFloats.jl add444), `fast_add(a, b)`
+the Fast version (FMA-type network), and `operator*` the current
+MultiFloats.jl multiplication.  The kernels in `include/qd/dtq_proved.h`
+are generated from the Rocq definitions.  `-DDTQ_LEGACY_ADDMUL` restores
+the 0.0.4 routines.  See NEWS.
 
 **New in 0.0.4:** new table-driven elementary functions for all
 six classes (dd_real max. error < 5 u^2, td/qd 6.3 u^3 / 5.6 u^4, 1.6-24x

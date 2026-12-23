@@ -338,7 +338,13 @@ inline qs_real qs_real::sloppy_add(const qs_real &a, const qs_real &b) {
 }
 
 inline qs_real operator+(const qs_real &a, const qs_real &b) {
+#ifndef DTQ_LEGACY_ADDMUL
+  float z[4];
+  dtq_proved::acc_add4<float>(a.x, b.x, z);
+  return qs_real(z[0], z[1], z[2], z[3]);
+#else
   return qs_real::sloppy_add(a, b);
+#endif /* DTQ_LEGACY_ADDMUL */
 }
 
 inline qs_real operator-(const qs_real &a, const qs_real &b) { return a + (-b); }
@@ -399,7 +405,13 @@ inline qs_real qs_real::sloppy_mul(const qs_real &a, const qs_real &b) {
   return qs_real(p0, p1, s0, s1);
 }
 inline qs_real operator*(const qs_real &a, const qs_real &b) {
+#ifndef DTQ_LEGACY_ADDMUL
+  float z[4];
+  dtq_proved::mul4<float>(a.x, b.x, z);
+  return qs_real(z[0], z[1], z[2], z[3]);
+#else
   return qs_real::sloppy_mul(a, b);
+#endif /* DTQ_LEGACY_ADDMUL */
 }
 
 inline qs_real mul_pwr2(const qs_real &a, float b) {
@@ -825,5 +837,19 @@ inline qs_real qs_real::rand() { return qsrand(); }
 
 inline qs_real max(const qs_real &a, const qs_real &b) { return (a > b) ? a : b; }
 inline qs_real min(const qs_real &a, const qs_real &b) { return (a < b) ? a : b; }
+
+
+/* Fast version of the addition (FMA-type network, error bound C u^4 (|a|+|b|),
+   output premise H; proved in rocq/FMAAdd.v).  operator+ is the Accurate version. */
+inline qs_real fast_add(const qs_real &a, const qs_real &b) {
+  float z[4];
+  dtq_proved::fast_add4<float>(a.x, b.x, z);
+  return qs_real(z[0], z[1], z[2], z[3]);
+}
+inline qs_real fast_sub(const qs_real &a, const qs_real &b) {
+  float nb[4] = {-b.x[0], -b.x[1], -b.x[2], -b.x[3]}, z[4];
+  dtq_proved::fast_add4<float>(a.x, nb, z);
+  return qs_real(z[0], z[1], z[2], z[3]);
+}
 
 #endif /* _QD_QS_REAL_H */
