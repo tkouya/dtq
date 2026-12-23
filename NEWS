@@ -38,8 +38,11 @@ Changes for dtq 0.0.5-dev
       ds operator/ (fma_div)  DivDWQ2.v      28 u^2 |a/b|,    output premise H
       ds sqrt (mw::sqrt<2>)   SqrtDWHeron.v   6 u^2 sqrt(a),  output premise H
     (inputs premise U, no underflow of the intermediate values).
-    ts_real / qs_real division and the td/qd/ts/qs square roots are not
-    proved yet.
+  - ts_real / qs_real operator/ (fma_div, K quotient digits): the branchy
+    qs::renorm3 / renorm4 is replaced by K-1 bottom-up TwoSum sweeps
+    (branch-free; same accuracy, output premise H; 6-13 % slower).  Its proof
+    (the K-digit scheme, generalising DivDWQ2.v) is in progress.  The
+    td/qd/ts/qs square roots are not proved yet.
   - TEST USE: ball / and sqrt (ball_div, ball_sqrt; Rocq: BallDivSqrt.v,
     BallQWDivSqrt.v).  Radius +Inf if the divisor ball may contain 0, the
     sqrt ball may contain negatives, or a no-underflow hypothesis fails
