@@ -117,6 +117,10 @@ td_real ceil(const td_real &a) {
 /********** Divisions **********/
 /* triple-double / double */
 td_real operator/(const td_real &a, double b) {
+#ifndef DTQ_LEGACY_MIXED
+  /* branch-free: promoted to the machine-proved full-precision operation */
+  return a / td_real(b);
+#else
   /* Strategy:  long division using doubles for the quotient digits. */
   double t0, t1;
   double q0, q1, q2;
@@ -138,6 +142,7 @@ td_real operator/(const td_real &a, double b) {
 
   renorm3(q0, q1, q2);
   return td_real(q0, q1, q2);
+#endif
 }
 
 td_real::td_real(const char *s) {

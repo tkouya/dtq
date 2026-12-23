@@ -48,6 +48,16 @@ Changes for dtq 0.0.5-dev
     b_j q_i).  Same accuracy as before (max 12 u^3 / 14.5 u^4 measured),
     about 10 % (ts) / 4 % (qs) slower.  The td/qd/ts/qs square roots are not
     proved yet.
+  - Mixed-operand arithmetic is branch-free: td/qd + double, + dd_real,
+    * double, * dd_real, / double, / dd_real, sqr(); ts/qs + float, * float
+    are promoted to the proved full operations (e.g. a + td_real(b) with
+    td_real(b) = (b, 0, 0)), so they are covered by the same theorems.
+    The old QD-style versions (branchy renorm) remain with
+    -DDTQ_LEGACY_MIXED.  qd_real / dd_real, declared before but never
+    defined, now exists.  Branches remain only in abs/nint and comparisons
+    (by nature), sqrt (not yet proved) and the elementary functions; the
+    elementary functions use their own kernels (src/elem_mw.cpp, src/mw/),
+    and their results are bit for bit those of 0.0.4 (tests/elem_bench).
   - TEST USE: ball / and sqrt (ball_div, ball_sqrt; Rocq: BallDivSqrt.v,
     BallQWDivSqrt.v).  Radius +Inf if the divisor ball may contain 0, the
     sqrt ball may contain negatives, or a no-underflow hypothesis fails

@@ -312,6 +312,10 @@ inline void qs_real::renorm(float &e) {
 /********** Inline arithmetic **********/
 
 inline qs_real operator+(const qs_real &a, float b) {
+#ifndef DTQ_LEGACY_MIXED
+  /* branch-free: promoted to the machine-proved full-precision operation */
+  return a + qs_real(b);
+#else
   float c0, c1, c2, c3, e;
   c0 = qs::two_sum(a[0], b, e);
   c1 = qs::two_sum(a[1], e, e);
@@ -319,6 +323,7 @@ inline qs_real operator+(const qs_real &a, float b) {
   c3 = qs::two_sum(a[3], e, e);
   qs::renorm5(c0, c1, c2, c3, e);
   return qs_real(c0, c1, c2, c3);
+#endif
 }
 inline qs_real operator+(float a, const qs_real &b) { return b + a; }
 
@@ -352,6 +357,10 @@ inline qs_real operator-(const qs_real &a, float b)          { return a + (-b); 
 inline qs_real operator-(float a, const qs_real &b)          { return a + (-b); }
 
 inline qs_real operator*(const qs_real &a, float b) {
+#ifndef DTQ_LEGACY_MIXED
+  /* branch-free: promoted to the machine-proved full-precision operation */
+  return a * qs_real(b);
+#else
   float p0, p1, p2, p3;
   float q0, q1, q2;
   float s0, s1, s2, s3, s4;
@@ -368,6 +377,7 @@ inline qs_real operator*(const qs_real &a, float b) {
   s4 = q2 + p2;
   qs::renorm5(s0, s1, s2, s3, s4);
   return qs_real(s0, s1, s2, s3);
+#endif
 }
 inline qs_real operator*(float a, const qs_real &b) { return b * a; }
 

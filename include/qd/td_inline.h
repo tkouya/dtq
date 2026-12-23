@@ -153,6 +153,10 @@ inline void td_real::renorm(double &e) {
 
 /* triple-double + double */
 inline td_real operator+(const td_real &a, double b) {
+#ifndef DTQ_LEGACY_MIXED
+  /* branch-free: promoted to the machine-proved full-precision operation */
+  return a + td_real(b);
+#else
   double c0, c1, c2;
   double e;
 
@@ -163,10 +167,15 @@ inline td_real operator+(const td_real &a, double b) {
   qd::renorm3(c0, c1, c2, e);
 
   return td_real(c0, c1, c2);
+#endif
 }
 
 /* triple-double + double-double */
 inline td_real operator+(const td_real &a, const dd_real &b) {
+#ifndef DTQ_LEGACY_MIXED
+  /* branch-free: promoted to the machine-proved full-precision operation */
+  return a + td_real(b);
+#else
   double s0, s1, s2;
   double t0, t1;
 
@@ -182,6 +191,7 @@ inline td_real operator+(const td_real &a, const dd_real &b) {
   double tail = t0 + t1;
   qd::renorm3(s0, s1, s2, tail);
   return td_real(s0, s1, s2);
+#endif
 }
 
 /* double + triple-double */
@@ -411,6 +421,10 @@ inline td_real mul_pwr2(const td_real &a, double b) {
 
 /********** Multiplications **********/
 inline td_real operator*(const td_real &a, double b) {
+#ifndef DTQ_LEGACY_MIXED
+  /* branch-free: promoted to the machine-proved full-precision operation */
+  return a * td_real(b);
+#else
   double p0, p1, p2;
   double q0, q1, q2;
 
@@ -427,6 +441,7 @@ inline td_real operator*(const td_real &a, double b) {
 
   qd::renorm3(p0, p1, p2, tail);
   return td_real(p0, p1, p2);
+#endif
 }
 
 /* triple-double * double-double */
@@ -437,6 +452,10 @@ inline td_real operator*(const td_real &a, double b) {
              a2 * b0          4
                   a2 * b1     5  */
 inline td_real operator*(const td_real &a, const dd_real &b) {
+#ifndef DTQ_LEGACY_MIXED
+  /* branch-free: promoted to the machine-proved full-precision operation */
+  return a * td_real(b);
+#else
   double p0, p1, p2;
   double q0, q1, q2;
 
@@ -452,6 +471,7 @@ inline td_real operator*(const td_real &a, const dd_real &b) {
 
   qd::renorm3(p0, p1, p2, tail);
   return td_real(p0, p1, p2);
+#endif
 }
 
 /* triple-double * triple-double (sloppy) */
@@ -706,6 +726,10 @@ inline td_real fma(const td_real &a, double b, const td_real &c) {
 /* triple-double ^ 2  = (x0 + x1 + x2) ^ 2
                       = x0^2 + 2 x0 x1 + (2 x0 x2 + x1^2) + 2 x1 x2 + x2^2 */
 inline td_real sqr(const td_real &a) {
+#ifndef DTQ_LEGACY_MIXED
+  /* branch-free: promoted to the machine-proved full-precision operation */
+  return a * a;
+#else
   double p0, p1;
   double q0, q1;
 
@@ -724,6 +748,7 @@ inline td_real sqr(const td_real &a) {
 
   qd::renorm3(p0, p1, q0, q1);
   return td_real(p0, p1, q0);
+#endif
 }
 
 /********** Self-Multiplication **********/
@@ -743,10 +768,15 @@ inline td_real &td_real::operator*=(const td_real &a) {
 }
 
 inline td_real operator/(const td_real &a, const dd_real &b) {
+#ifndef DTQ_LEGACY_MIXED
+  /* branch-free: promoted to the machine-proved full-precision operation */
+  return a / td_real(b);
+#else
 #ifdef QD_SLOPPY_DIV
   return td_real::sloppy_div(a, b);
 #else
   return td_real::accurate_div(a, b);
+#endif
 #endif
 }
 

@@ -281,12 +281,17 @@ inline void ts_real::renorm(float &e)     { qs::renorm3(x[0], x[1], x[2], e); }
 /********** Inline arithmetic **********/
 
 inline ts_real operator+(const ts_real &a, float b) {
+#ifndef DTQ_LEGACY_MIXED
+  /* branch-free: promoted to the machine-proved full-precision operation */
+  return a + ts_real(b);
+#else
   float c0, c1, c2, e;
   c0 = qs::two_sum(a[0], b, e);
   c1 = qs::two_sum(a[1], e, e);
   c2 = qs::two_sum(a[2], e, e);
   qs::renorm3(c0, c1, c2, e);
   return ts_real(c0, c1, c2);
+#endif
 }
 inline ts_real operator+(float a, const ts_real &b) { return b + a; }
 
@@ -324,6 +329,10 @@ inline ts_real operator-(const ts_real &a, float b)          { return a + (-b); 
 inline ts_real operator-(float a, const ts_real &b)          { return a + (-b); }
 
 inline ts_real operator*(const ts_real &a, float b) {
+#ifndef DTQ_LEGACY_MIXED
+  /* branch-free: promoted to the machine-proved full-precision operation */
+  return a * ts_real(b);
+#else
   float p0, p1, p2;
   float q0, q1;
   p0 = qs::two_prod(a[0], b, q0);
@@ -333,6 +342,7 @@ inline ts_real operator*(const ts_real &a, float b) {
   p2 = p2 + q0 + q1;
   qs::renorm3(p0, p1, p2);
   return ts_real(p0, p1, p2);
+#endif
 }
 inline ts_real operator*(float a, const ts_real &b) { return b * a; }
 

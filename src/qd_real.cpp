@@ -138,6 +138,10 @@ qd_real ceil(const qd_real &a) {
 /********** Divisions **********/
 /* quad-double / double */
 qd_real operator/(const qd_real &a, double b) {
+#ifndef DTQ_LEGACY_MIXED
+  /* branch-free: promoted to the machine-proved full-precision operation */
+  return a / qd_real(b);
+#else
   /* Strategy:  compute approximate quotient using high order
      doubles, and then correct it 3 times using the remainder.
      (Analogous to long division.)                             */
@@ -166,6 +170,7 @@ qd_real operator/(const qd_real &a, double b) {
 
   renorm(q0, q1, q2, q3);
   return qd_real(q0, q1, q2, q3);
+#endif
 }
 
 qd_real::qd_real(const char *s) {
