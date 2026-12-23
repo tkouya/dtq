@@ -8,7 +8,8 @@
 
    Inputs must satisfy premise H (or U, |a_{i+1}| <= u|a_i|; see the paper for which
    theorem needs which).  T is float or double: every word is a T.
-   Compile with -ffp-contract=off (no silent a*b+c fusion).  two_prod uses a hardware FMA.
+   Host: compile with -ffp-contract=off (no silent a*b+c fusion).  CUDA: the products use
+   __dmul_rn/__fmul_rn, so --fmad=true cannot change the networks.  two_prod uses a hardware FMA.
 */
 #ifndef DTQ_PROVED_H
 #define DTQ_PROVED_H
@@ -31,6 +32,16 @@
 
 namespace dtq_proved {
 
+/* Products are written pv_mul(x, y) so that no compiler can contract a product and a
+   later sum into one FMA (nvcc does so by default, --fmad=true): the device version uses
+   the round-to-nearest intrinsics, which are never contracted.  Sums need no protection. */
+#if defined(__CUDA_ARCH__)
+DTQ_PV_INLINE double pv_mul(double x, double y) { return __dmul_rn(x, y); }
+DTQ_PV_INLINE float pv_mul(float x, float y) { return __fmul_rn(x, y); }
+#else
+template <class T> DTQ_PV_INLINE T pv_mul(T x, T y) { return x * y; }
+#endif
+
 /* TwoSum (Knuth), 6 flops */
 template <class T> DTQ_PV_INLINE T two_sum(T a, T b, T &e) {
   const T s = a + b;
@@ -46,7 +57,7 @@ template <class T> DTQ_PV_INLINE T fast_two_sum(T a, T b, T &e) {
 }
 /* TwoProd with FMA, 2 flops */
 template <class T> DTQ_PV_INLINE T two_prod(T a, T b, T &e) {
-  const T p = a * b;
+  const T p = pv_mul(a, b);
   e = DTQ_PV_FMA(a, b, -p);
   return p;
 }
@@ -197,8 +208,8 @@ template <class T> DTQ_PV_INLINE void fast_add4(const T *a, const T *b, T *z) {
    Generated from the Rocq definitions (spec "dwmul", 9 flops). */
 template <class T> DTQ_PV_INLINE void mul2(const T *a, const T *b, T *z) {
   T e00; const T p00 = two_prod(a[0], b[0], e00);
-  const T p01 = a[0] * b[1];
-  const T p10 = a[1] * b[0];
+  const T p01 = pv_mul(a[0], b[1]);
+  const T p10 = pv_mul(a[1], b[0]);
   const T ms = p01 + p10;
   const T mm = e00 + ms;
   T z1; const T z0 = fast_two_sum(p00, mm, z1);
@@ -212,9 +223,9 @@ template <class T> DTQ_PV_INLINE void mul3(const T *a, const T *b, T *z) {
   T e00; const T p00 = two_prod(a[0], b[0], e00);
   T e01; const T p01 = two_prod(a[0], b[1], e01);
   T e10; const T p10 = two_prod(a[1], b[0], e10);
-  const T g0 = a[0] * b[2];
-  const T h0 = a[1] * b[1];
-  const T i0 = a[2] * b[0];
+  const T g0 = pv_mul(a[0], b[2]);
+  const T h0 = pv_mul(a[1], b[1]);
+  const T i0 = pv_mul(a[2], b[0]);
   T d1; const T c1 = two_sum(p01, p10, d1);
   const T e1 = e01 + e10;
   const T g1 = g0 + i0;
@@ -242,10 +253,10 @@ template <class T> DTQ_PV_INLINE void mul4(const T *a, const T *b, T *z) {
   T e02; const T p02 = two_prod(a[0], b[2], e02);
   T e11; const T p11 = two_prod(a[1], b[1], e11);
   T e20; const T p20 = two_prod(a[2], b[0], e20);
-  const T m0 = a[0] * b[3];
-  const T n0 = a[1] * b[2];
-  const T o0 = a[2] * b[1];
-  const T q0 = a[3] * b[0];
+  const T m0 = pv_mul(a[0], b[3]);
+  const T n0 = pv_mul(a[1], b[2]);
+  const T o0 = pv_mul(a[2], b[1]);
+  const T q0 = pv_mul(a[3], b[0]);
   T d1; const T c1 = two_sum(p01, p10, d1);
   T ef1; const T ee1 = two_sum(e01, e10, ef1);
   T i1; const T g1 = two_sum(p02, p20, i1);
