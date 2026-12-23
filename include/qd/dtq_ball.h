@@ -6,8 +6,9 @@
  *   dtq::ball<qd_real> y(m, r);               // |y - m| <= r
  *   z = x * y + x;  z.mid(), z.rad()           // the true result lies in [mid - rad, mid + rad]
  *
- * Only +, -, * (and the unary minus) are provided; they use the machine-proved
- * addition (Accurate variant) and multiplication of dtq_proved.h.
+ * +, -, *, / and sqrt (and the unary minus) are provided; they use the machine-proved
+ * addition (Accurate variant) and multiplication of dtq_proved.h and the proved division
+ * and square root of dtq_divsqrt.h.
  */
 #ifndef DTQ_BALL_H
 #define DTQ_BALL_H
@@ -48,6 +49,12 @@ template <class R> ball<R> operator-(const ball<R> &x, const ball<R> &y) {
   ball<R> z; dtq_ball::ball_sub<typename ball<R>::T, ball<R>::K>(x.m.x, x.r, y.m.x, y.r, z.m.x, z.r); return z; }
 template <class R> ball<R> operator*(const ball<R> &x, const ball<R> &y) {
   ball<R> z; dtq_ball::ball_mul<typename ball<R>::T, ball<R>::K>(x.m.x, x.r, y.m.x, y.r, z.m.x, z.r); return z; }
+/* division and square root: the radius is +Inf if the divisor ball may contain 0, the sqrt
+   ball may contain negative numbers, or a no-underflow hypothesis of the proofs may fail */
+template <class R> ball<R> operator/(const ball<R> &x, const ball<R> &y) {
+  ball<R> z; dtq_ball::ball_div<typename ball<R>::T, ball<R>::K>(x.m.x, x.r, y.m.x, y.r, z.m.x, z.r); return z; }
+template <class R> ball<R> sqrt(const ball<R> &x) {
+  ball<R> z; dtq_ball::ball_sqrt<typename ball<R>::T, ball<R>::K>(x.m.x, x.r, z.m.x, z.r); return z; }
 
 } /* namespace dtq */
 

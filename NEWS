@@ -18,6 +18,21 @@ Changes for dtq 0.0.5-dev
     The previous TW/QW networks (MultiFloats.jl, April 2025) are not used
     any more: they have counterexamples to their non-overlap.
   - -DDTQ_LEGACY_ADDMUL restores the 0.0.4 addition and multiplication.
+  - Proved branch-free division and square root (include/qd/dtq_divsqrt.h):
+    div2/3/4, sqrt2/3/4 composed from GENERATED kernels (FMA, FMA with
+    (q,0,..) zero-folded, original TW/QW mul) exactly as in bf_lean/rocq
+    DivDW/TW/QW.v and SqrtDW/TW/QW.v (26u^2/77u^3/310u^4, 31u^2/110u^3/545u^4);
+    bitwise identical to acs2026-08 divsqrt.hpp mc_div/mc_sqrt<.,K,1> (2.4M
+    cases).  divk_chk/sqrtk_chk report whether the no-underflow hypotheses
+    of the theorems hold for the computed values.  The class operators /
+    and sqrt() are NOT changed yet (still 0.0.4).
+  - TEST USE: ball / and sqrt (ball_div, ball_sqrt; Rocq: BallDivSqrt.v,
+    BallQWDivSqrt.v).  Radius +Inf if the divisor ball may contain 0, the
+    sqrt ball may contain negatives, or a no-underflow hypothesis fails
+    (checked at run time after exact power-of-2 scaling).  QS sqrt: the
+    hypotheses rarely hold (most radii +Inf).
+  - Ball radius RU is branch-free (succ(RN(.))); -DDTQ_BALL_TIGHT_RU restores
+    the TwoSum/FMA-tested RU.
   - TEST USE: ball (midpoint-radius) types dtq::ball<R> for the six classes
     (include/qd/dtq_ball.h, kernels in dtq_ball_core.h): +, -, *.  The midpoint
     uses the proved networks above; the radius is rounded upward with the
