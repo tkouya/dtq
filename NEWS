@@ -18,6 +18,14 @@ Changes for dtq 0.0.5-dev
     The previous TW/QW networks (MultiFloats.jl, April 2025) are not used
     any more: they have counterexamples to their non-overlap.
   - -DDTQ_LEGACY_ADDMUL restores the 0.0.4 addition and multiplication.
+  - TEST USE: ball (midpoint-radius) types dtq::ball<R> for the six classes
+    (include/qd/dtq_ball.h, kernels in dtq_ball_core.h): +, -, *.  The midpoint
+    uses the proved networks above; the radius is rounded upward with the
+    formulas of bf_lean/rocq/BallCore.v (ball_add, ball_mul) and the proved
+    constants.  Machine-checked so far only for QW addition (BallQW.v,
+    ball_add444); the other instantiations and the underflow term of mul are
+    not yet proved.  tests/ball_test.cpp (needs MPFR) checks containment on
+    random chains of 1000 operations.
   - Mixed operations (X_real op double, td_real op dd_real, ...) are
     unchanged (not yet proved).
   - New test tests/addmul_test.cpp (make check): error bounds and output
