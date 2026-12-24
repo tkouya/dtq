@@ -46,18 +46,46 @@ Changes for dtq 0.0.5-dev
       qs  437 u^4 |a/b|, output premise H (ties to even)
     (inputs premise U, no underflow of the quotients and of the products
     b_j q_i).  Same accuracy as before (max 12 u^3 / 14.5 u^4 measured),
-    about 10 % (ts) / 4 % (qs) slower.  The td/qd/ts/qs square roots are not
-    proved yet.
-  - Mixed-operand arithmetic is branch-free: td/qd + double, + dd_real,
-    * double, * dd_real, / double, / dd_real, sqr(); ts/qs + float, * float
-    are promoted to the proved full operations (e.g. a + td_real(b) with
-    td_real(b) = (b, 0, 0)), so they are covered by the same theorems.
-    The old QD-style versions (branchy renorm) remain with
-    -DDTQ_LEGACY_MIXED.  qd_real / dd_real, declared before but never
-    defined, now exists.  Branches remain only in abs/nint and comparisons
-    (by nature), sqrt (not yet proved) and the elementary functions; the
-    elementary functions use their own kernels (src/elem_mw.cpp, src/mw/),
-    and their results are bit for bit those of 0.0.4 (tests/elem_bench).
+    about 10 % (ts) / 4 % (qs) slower.
+  - The DEFAULT td_real / qd_real square root is proved as it is (no code
+    change; bf_lean/rocq/SqrtTWC.v, SqrtQWC.v): 119 u^3 / 411 u^4 sqrt(a),
+    output premise H (measured max 3.45 u^3 / 3.44 u^4).  The float-only
+    scheme of ts/qs (default of gdtq gts/gqs; CPU with -DDTQ_LEGACY_ELEMENTARY)
+    is covered by the same theorems at p = 24.  NOT proved: the default CPU
+    ts_real / qs_real sqrt, which goes through a binary64 double-double
+    (two floating-point formats; faster and more accurate: 0.25 u^3 / 0.12 u^4).
+  - Mixed-operand arithmetic is branch-free and proved: td/qd + double,
+    + dd_real, * double, * dd_real, / double, / dd_real, sqr(); ts/qs + float,
+    * float, / float, sqr(); ts + ds_real; dd / double, ds / float.  Each is the
+    proved full operation on the promoted operand (e.g. a + td_real(b) with
+    td_real(b) = (b, 0, 0), which satisfies the input premises), with the
+    operations on its zero words folded away (x+0 = x, x*0 = 0, and the error
+    terms of TwoSum/TwoProd with a zero operand are 0, all exact in floating
+    point) and, for sqr(), the symmetric products shared (x*y = y*x).  So the
+    theorems of the full operations apply unchanged.  The kernels
+    (acc_addK_bM, mulK_bM, sqrK, fmaK_xMq in dtq_proved.h; dtq_mixed.h) are
+    generated from the Rocq definitions and checked bit for bit against them;
+    tests/mixed_test checks bit for bit equality with the promoted operation
+    (200000 cases for each of 25 operations).
+      flops (folded / promoted): TW + double 43/63, QW + double 76/124,
+      TW * double 28/42, QW * double 79/124, + dd_real 56/63 (TW), 95/124 (QW)
+      speed vs promoted: 1.3x (TW +,*), 1.5-1.7x (QW +,*), 1.06-1.3x (/)
+    dd / double and ds / float use the two-digit scheme of rocq/DivDWQ2.v
+    (28 u^2, any precision), as fast as the QD routine they replace (2.0 vs
+    1.7 ns); dd + double, dd * double, sqr(dd) and their ds versions are the
+    QD routines, proved as instances of rocq/DDSloppyAdd.v and DDMulQD.v.
+    The old QD-style versions remain with -DDTQ_LEGACY_MIXED.  qd_real /
+    dd_real, declared before but never defined, now exists.  Branches remain
+    only in abs/nint and comparisons (by nature), the zero/negative test of
+    sqrt and the elementary functions; the elementary functions use their own
+    kernels (src/elem_mw.cpp, src/mw/), and their results are bit for bit
+    those of 0.0.4 (tests/elem_bench) and of the previous 0.0.5-dev commit.
+  - Special values: the arithmetic has no special-value handling (as in QD
+    and MultiFloats.jl; branch-free by design).  For inf/NaN inputs and on
+    overflow the result is unspecified (usually NaN); the proofs assume finite
+    values without overflow.  A non-finite input always gives a non-finite
+    result (tests/mixed_test).  The elementary functions still handle their
+    special arguments.
   - TEST USE: ball / and sqrt (ball_div, ball_sqrt; Rocq: BallDivSqrt.v,
     BallQWDivSqrt.v).  Radius +Inf if the divisor ball may contain 0, the
     sqrt ball may contain negatives, or a no-underflow hypothesis fails
@@ -73,8 +101,6 @@ Changes for dtq 0.0.5-dev
     ball_add444); the other instantiations and the underflow term of mul are
     not yet proved.  tests/ball_test.cpp (needs MPFR) checks containment on
     random chains of 1000 operations.
-  - Mixed operations (X_real op double, td_real op dd_real, ...) are
-    unchanged (not yet proved).
   - New test tests/addmul_test.cpp (make check): error bounds and output
     non-overlap of the six classes against an exact expansion reference.
 

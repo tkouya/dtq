@@ -39,7 +39,15 @@ are machine-proved in Rocq/Flocq.  `operator+` is the Accurate version
 the Fast version (FMA-type network), and `operator*` the current
 MultiFloats.jl multiplication.  The kernels in `include/qd/dtq_proved.h`
 are generated from the Rocq definitions.  `-DDTQ_LEGACY_ADDMUL` restores
-the 0.0.4 routines.  See NEWS.
+the 0.0.4 routines.  Division, square root (except the CPU ts_real/qs_real
+square root) and the mixed operations with double/float/dd_real are proved
+as well.  See NEWS.
+
+**Special values:** like QD and MultiFloats.jl, the arithmetic has no
+special-value handling (it is branch-free by design).  For inf/NaN inputs
+and on overflow the result is unspecified (usually NaN); a non-finite input
+always gives a non-finite result.  The error bounds assume finite values
+without overflow (and, for the products and quotients, no underflow).
 
 **New in 0.0.4:** new table-driven elementary functions for all
 six classes (dd_real max. error < 5 u^2, td/qd 6.3 u^3 / 5.6 u^4, 1.6-24x

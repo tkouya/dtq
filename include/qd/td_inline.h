@@ -155,7 +155,7 @@ inline void td_real::renorm(double &e) {
 inline td_real operator+(const td_real &a, double b) {
 #ifndef DTQ_LEGACY_MIXED
   /* branch-free: promoted to the machine-proved full-precision operation */
-  return a + td_real(b);
+  double z[3]; dtq_proved::acc_add3_b1<double>(a.x, &b, z); return td_real(z[0], z[1], z[2]);  /* folded zeros of the promoted operand: = a + td_real(b) bit for bit */
 #else
   double c0, c1, c2;
   double e;
@@ -174,7 +174,7 @@ inline td_real operator+(const td_real &a, double b) {
 inline td_real operator+(const td_real &a, const dd_real &b) {
 #ifndef DTQ_LEGACY_MIXED
   /* branch-free: promoted to the machine-proved full-precision operation */
-  return a + td_real(b);
+  double z[3]; dtq_proved::acc_add3_b2<double>(a.x, b.x, z); return td_real(z[0], z[1], z[2]);  /* folded zeros of the promoted operand: = a + td_real(b) bit for bit */
 #else
   double s0, s1, s2;
   double t0, t1;
@@ -423,7 +423,7 @@ inline td_real mul_pwr2(const td_real &a, double b) {
 inline td_real operator*(const td_real &a, double b) {
 #ifndef DTQ_LEGACY_MIXED
   /* branch-free: promoted to the machine-proved full-precision operation */
-  return a * td_real(b);
+  double z[3]; dtq_proved::mul3_b1<double>(a.x, &b, z); return td_real(z[0], z[1], z[2]);  /* folded zeros of the promoted operand: = a * td_real(b) bit for bit */
 #else
   double p0, p1, p2;
   double q0, q1, q2;
@@ -454,7 +454,7 @@ inline td_real operator*(const td_real &a, double b) {
 inline td_real operator*(const td_real &a, const dd_real &b) {
 #ifndef DTQ_LEGACY_MIXED
   /* branch-free: promoted to the machine-proved full-precision operation */
-  return a * td_real(b);
+  double z[3]; dtq_proved::mul3_b2<double>(a.x, b.x, z); return td_real(z[0], z[1], z[2]);  /* folded zeros of the promoted operand: = a * td_real(b) bit for bit */
 #else
   double p0, p1, p2;
   double q0, q1, q2;
@@ -728,7 +728,7 @@ inline td_real fma(const td_real &a, double b, const td_real &c) {
 inline td_real sqr(const td_real &a) {
 #ifndef DTQ_LEGACY_MIXED
   /* branch-free: promoted to the machine-proved full-precision operation */
-  return a * a;
+  double z[3]; dtq_proved::sqr3<double>(a.x, z); return td_real(z[0], z[1], z[2]);  /* folded zeros of the promoted operand: = a * a bit for bit */
 #else
   double p0, p1;
   double q0, q1;
@@ -770,7 +770,7 @@ inline td_real &td_real::operator*=(const td_real &a) {
 inline td_real operator/(const td_real &a, const dd_real &b) {
 #ifndef DTQ_LEGACY_MIXED
   /* branch-free: promoted to the machine-proved full-precision operation */
-  return a / td_real(b);
+  double z[3]; dtq_mixed::div_kp1<double, 3, 2>(a.x, b.x, z); return td_real(z[0], z[1], z[2]);  /* folded zeros of the promoted operand: = a / td_real(b) bit for bit */
 #else
 #ifdef QD_SLOPPY_DIV
   return td_real::sloppy_div(a, b);

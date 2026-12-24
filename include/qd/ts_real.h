@@ -283,7 +283,7 @@ inline void ts_real::renorm(float &e)     { qs::renorm3(x[0], x[1], x[2], e); }
 inline ts_real operator+(const ts_real &a, float b) {
 #ifndef DTQ_LEGACY_MIXED
   /* branch-free: promoted to the machine-proved full-precision operation */
-  return a + ts_real(b);
+  float z[3]; dtq_proved::acc_add3_b1<float>(a.x, &b, z); return ts_real(z[0], z[1], z[2]);  /* folded zeros of the promoted operand: = a + ts_real(b) bit for bit */
 #else
   float c0, c1, c2, e;
   c0 = qs::two_sum(a[0], b, e);
@@ -318,7 +318,7 @@ inline ts_real operator+(const ts_real &a, const ts_real &b) {
 #endif /* DTQ_LEGACY_ADDMUL */
 }
 inline ts_real operator+(const ts_real &a, const ds_real &b) {
-  return a + ts_real(b);
+  float z[3]; dtq_proved::acc_add3_b2<float>(a.x, b.x, z); return ts_real(z[0], z[1], z[2]);  /* folded zeros of the promoted operand: = a + ts_real(b) bit for bit */
 }
 inline ts_real operator+(const ds_real &a, const ts_real &b) {
   return ts_real(a) + b;
@@ -331,7 +331,7 @@ inline ts_real operator-(float a, const ts_real &b)          { return a + (-b); 
 inline ts_real operator*(const ts_real &a, float b) {
 #ifndef DTQ_LEGACY_MIXED
   /* branch-free: promoted to the machine-proved full-precision operation */
-  return a * ts_real(b);
+  float z[3]; dtq_proved::mul3_b1<float>(a.x, &b, z); return ts_real(z[0], z[1], z[2]);  /* folded zeros of the promoted operand: = a * ts_real(b) bit for bit */
 #else
   float p0, p1, p2;
   float q0, q1;
@@ -557,7 +557,13 @@ inline ts_real operator/(const ts_real &a, const ts_real &b) {
   return ts_real::fma_div(a, b);
 #endif
 }
-inline ts_real operator/(const ts_real &a, float b) { return a / ts_real(b); }
+inline ts_real operator/(const ts_real &a, float b) {
+#ifndef DTQ_LEGACY_MIXED
+  float z[3]; dtq_mixed::div_k<float, 3>(a.x, b, z); return ts_real(z[0], z[1], z[2]);  /* = a / ts_real(b) bit for bit */
+#else
+  return a / ts_real(b);
+#endif
+}
 inline ts_real operator/(float a, const ts_real &b) { return ts_real(a) / b; }
 
 inline ts_real &ts_real::operator+=(float a)         { *this = *this + a; return *this; }
@@ -620,7 +626,7 @@ inline bool operator>=(float a, const ts_real &b)          { return !(a < b); }
 /********** Misc **********/
 inline ts_real abs(const ts_real &a)  { return (a[0] < 0.0f) ? -a : a; }
 inline ts_real fabs(const ts_real &a) { return abs(a); }
-inline ts_real sqr(const ts_real &a)  { return a * a; }
+inline ts_real sqr(const ts_real &a)  { float z[3]; dtq_proved::sqr3<float>(a.x, z); return ts_real(z[0], z[1], z[2]); }  /* = a * a bit for bit */
 
 inline ts_real nint(const ts_real &a) {
   float c0 = qs::nint(a[0]);

@@ -489,6 +489,15 @@ inline ds_real ds_real::accurate_div(const ds_real &a, const ds_real &b) {
 }
 
 inline ds_real operator/(const ds_real &a, float b) {
+#ifndef DTQ_LEGACY_MIXED
+  /* ds_real::fma_div(a, ds_real(b)) with the zero word of the divisor folded (rocq/DivDWQ2.v, 28 u^2) */
+  float q1, q2, r[2];
+  q1 = a.x[0] / b;
+  dtq_mixed::rem<float, 2, 1>::f(&b, q1, a.x, r);
+  q2 = (r[0] + r[1]) / b;
+  q1 = qs::quick_two_sum(q1, q2, q2);
+  return ds_real(q1, q2);
+#else
   float q1, q2;
   float p1, p2;
   float s, e;
@@ -501,6 +510,7 @@ inline ds_real operator/(const ds_real &a, float b) {
   q2 = (s + e) / b;
   r.x[0] = qs::quick_two_sum(q1, q2, r.x[1]);
   return r;
+#endif
 }
 
 /* Long division driven by the branch-free double-word FMA.  Same

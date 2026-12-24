@@ -406,7 +406,18 @@ inline dd_real dd_real::div(double a, double b) {
 
 /* double-double / double */
 inline dd_real operator/(const dd_real &a, double b) {
-
+#ifndef DTQ_LEGACY_MIXED
+  /* two quotient digits (the ds_real::fma_div scheme, rocq/DivDWQ2.v, 28 u^2 for every precision
+     p >= 6, output premise H) with the zero word of the divisor folded.  As fast as the QD routine
+     it replaces (1 TwoProd correction) and as accurate in tests (max 2.3 u^2); the 3-digit
+     dd_real::fma_div (22 u^2) is about 2.5 times slower. */
+  double q1, q2, r[2];
+  q1 = a.x[0] / b;
+  dtq_mixed::rem<double, 2, 1>::f(&b, q1, a.x, r);
+  q2 = (r[0] + r[1]) / b;
+  q1 = qd::quick_two_sum(q1, q2, q2);
+  return dd_real(q1, q2);
+#else
   double q1, q2;
   double p1, p2;
   double s, e;
@@ -427,6 +438,7 @@ inline dd_real operator/(const dd_real &a, double b) {
   r.x[0] = qd::quick_two_sum(q1, q2, r.x[1]);
 
   return r;
+#endif
 }
 
 inline dd_real dd_real::sloppy_div(const dd_real &a, const dd_real &b) {

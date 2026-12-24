@@ -25,6 +25,7 @@
 
 #include <cmath>
 #include <qd/dtq_proved.h>
+#include <qd/dtq_mixed.h>
 #include <limits>
 
 namespace qd {

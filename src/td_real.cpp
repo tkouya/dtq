@@ -119,7 +119,7 @@ td_real ceil(const td_real &a) {
 td_real operator/(const td_real &a, double b) {
 #ifndef DTQ_LEGACY_MIXED
   /* branch-free: promoted to the machine-proved full-precision operation */
-  return a / td_real(b);
+  double z[3]; dtq_mixed::div_kp1<double, 3, 1>(a.x, &b, z); return td_real(z[0], z[1], z[2]);  /* folded zeros of the promoted operand: = a / td_real(b) bit for bit */
 #else
   /* Strategy:  long division using doubles for the quotient digits. */
   double t0, t1;

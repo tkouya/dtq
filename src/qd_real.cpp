@@ -140,7 +140,7 @@ qd_real ceil(const qd_real &a) {
 qd_real operator/(const qd_real &a, double b) {
 #ifndef DTQ_LEGACY_MIXED
   /* branch-free: promoted to the machine-proved full-precision operation */
-  return a / qd_real(b);
+  double z[4]; dtq_mixed::div_kp1<double, 4, 1>(a.x, &b, z); return qd_real(z[0], z[1], z[2], z[3]);  /* folded zeros of the promoted operand: = a / qd_real(b) bit for bit */
 #else
   /* Strategy:  compute approximate quotient using high order
      doubles, and then correct it 3 times using the remainder.

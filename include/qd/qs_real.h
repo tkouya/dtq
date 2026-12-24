@@ -314,7 +314,7 @@ inline void qs_real::renorm(float &e) {
 inline qs_real operator+(const qs_real &a, float b) {
 #ifndef DTQ_LEGACY_MIXED
   /* branch-free: promoted to the machine-proved full-precision operation */
-  return a + qs_real(b);
+  float z[4]; dtq_proved::acc_add4_b1<float>(a.x, &b, z); return qs_real(z[0], z[1], z[2], z[3]);  /* folded zeros of the promoted operand: = a + qs_real(b) bit for bit */
 #else
   float c0, c1, c2, c3, e;
   c0 = qs::two_sum(a[0], b, e);
@@ -359,7 +359,7 @@ inline qs_real operator-(float a, const qs_real &b)          { return a + (-b); 
 inline qs_real operator*(const qs_real &a, float b) {
 #ifndef DTQ_LEGACY_MIXED
   /* branch-free: promoted to the machine-proved full-precision operation */
-  return a * qs_real(b);
+  float z[4]; dtq_proved::mul4_b1<float>(a.x, &b, z); return qs_real(z[0], z[1], z[2], z[3]);  /* folded zeros of the promoted operand: = a * qs_real(b) bit for bit */
 #else
   float p0, p1, p2, p3;
   float q0, q1, q2;
@@ -731,7 +731,13 @@ inline qs_real operator/(const qs_real &a, const qs_real &b) {
   return qs_real::fma_div(a, b);
 #endif
 }
-inline qs_real operator/(const qs_real &a, float b) { return a / qs_real(b); }
+inline qs_real operator/(const qs_real &a, float b) {
+#ifndef DTQ_LEGACY_MIXED
+  float z[4]; dtq_mixed::div_k<float, 4>(a.x, b, z); return qs_real(z[0], z[1], z[2], z[3]);  /* = a / qs_real(b) bit for bit */
+#else
+  return a / qs_real(b);
+#endif
+}
 inline qs_real operator/(float a, const qs_real &b) { return qs_real(a) / b; }
 
 inline qs_real &qs_real::operator+=(float a)         { *this = *this + a; return *this; }
@@ -802,7 +808,7 @@ inline bool operator>=(float a, const qs_real &b)          { return !(a < b); }
 /********** Misc **********/
 inline qs_real abs(const qs_real &a)  { return (a[0] < 0.0f) ? -a : a; }
 inline qs_real fabs(const qs_real &a) { return abs(a); }
-inline qs_real sqr(const qs_real &a)  { return a * a; }
+inline qs_real sqr(const qs_real &a)  { float z[4]; dtq_proved::sqr4<float>(a.x, z); return qs_real(z[0], z[1], z[2], z[3]); }  /* = a * a bit for bit */
 
 inline qs_real nint(const qs_real &a) {
   float c0 = qs::nint(a[0]);

@@ -90,10 +90,10 @@ build_triplet = @build@
 host_triplet = @host@
 TESTS = qd_test$(EXEEXT) pslq_test$(EXEEXT) c_test$(EXEEXT) \
 	fma_test$(EXEEXT) fma_netlist_test$(EXEEXT) elem_test$(EXEEXT) \
-	addmul_test$(EXEEXT)
+	addmul_test$(EXEEXT) mixed_test$(EXEEXT)
 check_PROGRAMS = qd_test$(EXEEXT) pslq_test$(EXEEXT) c_test$(EXEEXT) \
 	fma_test$(EXEEXT) fma_netlist_test$(EXEEXT) elem_test$(EXEEXT) \
-	addmul_test$(EXEEXT)
+	addmul_test$(EXEEXT) mixed_test$(EXEEXT)
 EXTRA_PROGRAMS = qd_timer$(EXEEXT) quadt_test$(EXEEXT) huge$(EXEEXT) \
 	fma_bench$(EXEEXT)
 subdir = tests
@@ -148,6 +148,10 @@ am_huge_OBJECTS = huge.$(OBJEXT)
 huge_OBJECTS = $(am_huge_OBJECTS)
 huge_LDADD = $(LDADD)
 huge_DEPENDENCIES = $(top_builddir)/src/libqd.la
+am_mixed_test_OBJECTS = mixed_test.$(OBJEXT)
+mixed_test_OBJECTS = $(am_mixed_test_OBJECTS)
+mixed_test_LDADD = $(LDADD)
+mixed_test_DEPENDENCIES = $(top_builddir)/src/libqd.la
 am_pslq_test_OBJECTS = pslq_test.$(OBJEXT) tictoc.$(OBJEXT)
 pslq_test_OBJECTS = $(am_pslq_test_OBJECTS)
 pslq_test_LDADD = $(LDADD)
@@ -182,9 +186,10 @@ am__maybe_remake_depfiles = depfiles
 am__depfiles_remade = ./$(DEPDIR)/addmul_test.Po ./$(DEPDIR)/c_test.Po \
 	./$(DEPDIR)/elem_test.Po ./$(DEPDIR)/fma_bench.Po \
 	./$(DEPDIR)/fma_netlist_test.Po ./$(DEPDIR)/fma_test.Po \
-	./$(DEPDIR)/huge.Po ./$(DEPDIR)/pslq_test.Po \
-	./$(DEPDIR)/qd_test.Po ./$(DEPDIR)/qd_timer.Po \
-	./$(DEPDIR)/quadt_test.Po ./$(DEPDIR)/tictoc.Po
+	./$(DEPDIR)/huge.Po ./$(DEPDIR)/mixed_test.Po \
+	./$(DEPDIR)/pslq_test.Po ./$(DEPDIR)/qd_test.Po \
+	./$(DEPDIR)/qd_timer.Po ./$(DEPDIR)/quadt_test.Po \
+	./$(DEPDIR)/tictoc.Po
 am__mv = mv -f
 COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
 	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
@@ -225,13 +230,13 @@ am__v_CXXLD_1 =
 SOURCES = $(addmul_test_SOURCES) $(c_test_SOURCES) \
 	$(elem_test_SOURCES) $(fma_bench_SOURCES) \
 	$(fma_netlist_test_SOURCES) $(fma_test_SOURCES) \
-	$(huge_SOURCES) $(pslq_test_SOURCES) $(qd_test_SOURCES) \
-	$(qd_timer_SOURCES) $(quadt_test_SOURCES)
+	$(huge_SOURCES) $(mixed_test_SOURCES) $(pslq_test_SOURCES) \
+	$(qd_test_SOURCES) $(qd_timer_SOURCES) $(quadt_test_SOURCES)
 DIST_SOURCES = $(addmul_test_SOURCES) $(c_test_SOURCES) \
 	$(elem_test_SOURCES) $(fma_bench_SOURCES) \
 	$(fma_netlist_test_SOURCES) $(fma_test_SOURCES) \
-	$(huge_SOURCES) $(pslq_test_SOURCES) $(qd_test_SOURCES) \
-	$(qd_timer_SOURCES) $(quadt_test_SOURCES)
+	$(huge_SOURCES) $(mixed_test_SOURCES) $(pslq_test_SOURCES) \
+	$(qd_test_SOURCES) $(qd_timer_SOURCES) $(quadt_test_SOURCES)
 am__can_run_installinfo = \
   case $$AM_UPDATE_INFO_DIR in \
     n|no|NO) false;; \
@@ -595,7 +600,7 @@ AM_CPPFLAGS = -I$(top_builddir) -I$(top_builddir)/include -I$(top_srcdir)/includ
 dist_noinst_DATA = coeff.dat
 
 # Standalone elementary-function benchmark (built via Makefile.elem_bench).
-EXTRA_DIST = elem_bench.cpp Makefile.elem_bench elem_bench_result.txt
+EXTRA_DIST = elem_bench.cpp Makefile.elem_bench elem_bench_result.txt ball_test.cpp
 CLEANFILES = qd_timer quadt_test huge fma_bench
 qd_test_SOURCES = qd_test.cpp
 pslq_test_SOURCES = pslq.h pslq_test.cpp tictoc.cpp tictoc.h
@@ -606,6 +611,7 @@ fma_test_SOURCES = fma_test.cpp
 fma_netlist_test_SOURCES = fma_netlist_test.cpp fma_paper_ref.h
 elem_test_SOURCES = elem_test.cpp
 addmul_test_SOURCES = addmul_test.cpp
+mixed_test_SOURCES = mixed_test.cpp
 fma_bench_SOURCES = fma_bench.cpp tictoc.cpp tictoc.h
 c_test_SOURCES = c_test.c
 c_test_LINK = $(CXXLINK)
@@ -680,6 +686,10 @@ huge$(EXEEXT): $(huge_OBJECTS) $(huge_DEPENDENCIES) $(EXTRA_huge_DEPENDENCIES)
 	@rm -f huge$(EXEEXT)
 	$(AM_V_CXXLD)$(CXXLINK) $(huge_OBJECTS) $(huge_LDADD) $(LIBS)
 
+mixed_test$(EXEEXT): $(mixed_test_OBJECTS) $(mixed_test_DEPENDENCIES) $(EXTRA_mixed_test_DEPENDENCIES) 
+	@rm -f mixed_test$(EXEEXT)
+	$(AM_V_CXXLD)$(CXXLINK) $(mixed_test_OBJECTS) $(mixed_test_LDADD) $(LIBS)
+
 pslq_test$(EXEEXT): $(pslq_test_OBJECTS) $(pslq_test_DEPENDENCIES) $(EXTRA_pslq_test_DEPENDENCIES) 
 	@rm -f pslq_test$(EXEEXT)
 	$(AM_V_CXXLD)$(CXXLINK) $(pslq_test_OBJECTS) $(pslq_test_LDADD) $(LIBS)
@@ -709,6 +719,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fma_netlist_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fma_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/huge.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/mixed_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/pslq_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/qd_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/qd_timer.Po@am__quote@ # am--include-marker
@@ -1011,6 +1022,13 @@ addmul_test.log: addmul_test$(EXEEXT)
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
 	"$$tst" $(AM_TESTS_FD_REDIRECT)
+mixed_test.log: mixed_test$(EXEEXT)
+	@p='mixed_test$(EXEEXT)'; \
+	b='mixed_test'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
 .test.log:
 	@p='$<'; \
 	$(am__set_b); \
@@ -1111,6 +1129,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/fma_netlist_test.Po
 	-rm -f ./$(DEPDIR)/fma_test.Po
 	-rm -f ./$(DEPDIR)/huge.Po
+	-rm -f ./$(DEPDIR)/mixed_test.Po
 	-rm -f ./$(DEPDIR)/pslq_test.Po
 	-rm -f ./$(DEPDIR)/qd_test.Po
 	-rm -f ./$(DEPDIR)/qd_timer.Po
@@ -1168,6 +1187,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/fma_netlist_test.Po
 	-rm -f ./$(DEPDIR)/fma_test.Po
 	-rm -f ./$(DEPDIR)/huge.Po
+	-rm -f ./$(DEPDIR)/mixed_test.Po
 	-rm -f ./$(DEPDIR)/pslq_test.Po
 	-rm -f ./$(DEPDIR)/qd_test.Po
 	-rm -f ./$(DEPDIR)/qd_timer.Po
