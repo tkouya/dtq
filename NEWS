@@ -51,9 +51,12 @@ Changes for dtq 0.0.5-dev
     change; bf_lean/rocq/SqrtTWC.v, SqrtQWC.v): 119 u^3 / 411 u^4 sqrt(a),
     output premise H (measured max 3.45 u^3 / 3.44 u^4).  The float-only
     scheme of ts/qs (default of gdtq gts/gqs; CPU with -DDTQ_LEGACY_ELEMENTARY)
-    is covered by the same theorems at p = 24.  NOT proved: the default CPU
-    ts_real / qs_real sqrt, which goes through a binary64 double-double
-    (two floating-point formats; faster and more accurate: 0.25 u^3 / 0.12 u^4).
+    is covered by the same theorems at p = 24.  The default CPU ts_real /
+    qs_real sqrt, which goes through a binary64 double-double, is proved as
+    it is with two floating-point formats (bf_lean/rocq/SqrtFSC.v; float
+    words FLT(e_s, p), computation FLT(e_b, P), 2p + 3 <= P): 2 u^3 / 2 u^4
+    sqrt(a), output premise H (measured max 0.25 u^3 / 0.12 u^4).  All
+    arithmetic operations and square roots of the six classes are now proved.
   - Mixed-operand arithmetic is branch-free and proved: td/qd + double,
     + dd_real, * double, * dd_real, / double, / dd_real, sqr(); ts/qs + float,
     * float, / float, sqr(); ts + ds_real; dd / double, ds / float.  Each is the
