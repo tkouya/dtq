@@ -43,8 +43,9 @@ the 0.0.4 routines.  Division, square root (except the CPU ts_real/qs_real
 square root) and the mixed operations with double/float/dd_real are proved
 as well.  See NEWS.
 
-**Fast or Accurate:** for speed, use `fma(a, b, c)` for products and
-sums of products, and `fast_add` where no cancellation can occur.  The
+**Fast or Accurate:** for speed, use `fma(a, b, c)` wherever a product
+is added (its error is never worse in order than `a*b + c`), and `fast_add`
+where no cancellation can occur.  The
 default `+`/`-` stay Accurate, so that differences of nearly equal values keep
 their relative accuracy.  `-DDTQ_FAST_ADD` (off by default; define it for
 the whole build) makes the DW (dd_real / ds_real) `+`/`-` Fast; then a - b has no error

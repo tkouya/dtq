@@ -1,16 +1,20 @@
 Changes for dtq 0.0.5-dev
-  - -DDTQ_FAST_ADD (off by default) makes the DW (dd_real / ds_real) operator+ / operator-
-    the Fast network (fast_add2: 11 instead of 20 flops, 4 u^2 (|a|+|b|)).
-    Define it for the WHOLE build (configure CXXFLAGS=-DDTQ_FAST_ADD and the user code).  Under cancellation
-    (a ~ -b) the Fast result has no bound relative to |a+b|: test/addmul_test
-    measured up to 2.8e20 u^2 |a+b| for the binary64 class (and 1.9e10 for the
-    binary32 class), always within 4 u^2 (|a|+|b|).  TW/QW and the ball classes
-    are not affected (the ball classes call the Accurate kernel directly).
-    Recommended use: products and sums of products by fma() (its bound is
-    also |xy|+|c|-relative, but the product error is |ab|-relative anyway, so
-    dot products lose no accuracy: measured); plain sums and differences of
-    stored values by the Accurate operator+; fast_add() only where no
-    cancellation can occur.  All tests pass in both modes (make check).
+  - -DDTQ_FAST_ADD (off by default) makes the DW (dd_real / ds_real) operator+
+    / operator- the Fast network (fast_add2: 11 instead of 20 flops, 4 u^2
+    (|a|+|b|)). Define it for the WHOLE build (configure
+    CXXFLAGS=-DDTQ_FAST_ADD and the user code).  Under cancellation (a ~ -b)
+    the Fast result has no bound relative to |a+b|: tests/addmul_test measured
+    up to 2.8e20 u^2 |a+b| for the binary64 class (and 1.9e10 for the binary32
+    class), always within 4 u^2 (|a|+|b|).  TW/QW and the ball classes are not
+    affected (the ball classes call the Accurate kernel directly). Recommended
+    use: products and sums of products by fma() (its bound, of order
+    u^K(|xy|+|c|), is never worse in order than a product followed by the
+    Accurate add, u^K(|xy|+|xy+c|): the two differ only under cancellation,
+    where |c| ~ |xy|, and the product error u^K|xy| is there anyway; the
+    proved division and square root use it on the deliberately cancelling
+    residual a - qb); plain sums and differences of stored values by the
+    Accurate operator+; fast_add() only where no cancellation can occur.  All
+    tests pass in both modes (make check).
   - Addition and multiplication of all six classes replaced by branch-free
     networks whose error bounds and output non-overlap are machine-proved
     in Rocq/Flocq (round to nearest; see the paper "Formally verified
