@@ -43,6 +43,13 @@ the 0.0.4 routines.  Division, square root (except the CPU ts_real/qs_real
 square root) and the mixed operations with double/float/dd_real are proved
 as well.  See NEWS.
 
+**Fast or Accurate:** for speed, use `fma(a, b, c)` for products and
+sums of products, and `fast_add` where no cancellation can occur.  The
+default `+`/`-` stay Accurate, so that differences of nearly equal values keep
+their relative accuracy.  `-DDTQ_FAST_ADD` (off by default; define it for
+the whole build) makes the DW (dd_real / ds_real) `+`/`-` Fast; then a - b has no error
+bound relative to |a-b| under cancellation.  See NEWS.
+
 **Special values:** like QD and MultiFloats.jl, the arithmetic has no
 special-value handling (it is branch-free by design).  For inf/NaN inputs
 and on overflow the result is unspecified (usually NaN); a non-finite input

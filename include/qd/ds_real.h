@@ -297,10 +297,23 @@ inline ds_real ds_real::ieee_add(const ds_real &a, const ds_real &b) {
   return ds_real(s1, s2);
 }
 
+/* DTQ_FAST_ADD: define it for the WHOLE build (library and user code) to make
+   the DW operator+ / operator- use the Fast network (fast_add2, 11 flops,
+   |err| <= 4u^2(|a|+|b|)) instead of Accurate (acc_add2, 20 flops, 8u^2|a+b|).
+   Off by default: under cancellation the Fast result has no bound relative to
+   |a+b|.  Ball classes call acc_add2 directly and are not affected. */
+#ifndef DTQ_DW_ADD_KERNEL
+#ifdef DTQ_FAST_ADD
+#define DTQ_DW_ADD_KERNEL dtq_proved::fast_add2
+#else
+#define DTQ_DW_ADD_KERNEL dtq_proved::acc_add2
+#endif
+#endif
+
 inline ds_real operator+(const ds_real &a, const ds_real &b) {
 #ifndef DTQ_LEGACY_ADDMUL
   float z[2];
-  dtq_proved::acc_add2<float>(a.x, b.x, z);
+  DTQ_DW_ADD_KERNEL<float>(a.x, b.x, z);
   return ds_real(z[0], z[1]);
 #else
   return ds_real::sloppy_add(a, b);
@@ -326,7 +339,7 @@ inline ds_real operator-(float a, const ds_real &b) {
 inline ds_real operator-(const ds_real &a, const ds_real &b) {
 #ifndef DTQ_LEGACY_ADDMUL
   float nb[2] = {-b.x[0], -b.x[1]}, z[2];
-  dtq_proved::acc_add2<float>(a.x, nb, z);
+  DTQ_DW_ADD_KERNEL<float>(a.x, nb, z);
   return ds_real(z[0], z[1]);
 #else
   float s, e;

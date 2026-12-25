@@ -65,7 +65,8 @@ template <class R, class T, int K> struct Check {
   int prec;          /* 53 or 24 */
   int emin_lead, emax_lead;
   std::mt19937_64 &rng;
-  double worst_acc = 0, worst_fast = 0, worst_mul = 0;
+  double worst_acc = 0, worst_fast = 0, worst_mul = 0, worst_opf = 0;
+  long op_differ = 0;
   long h_fail = 0, n = 0;
   Check(const char *nm, int p, int lo, int hi, std::mt19937_64 &g)
       : name(nm), prec(p), emin_lead(lo), emax_lead(hi), rng(g) {}
@@ -127,8 +128,10 @@ template <class R, class T, int K> struct Check {
     double err = std::fabs(exact_sum(t));
     if (s != 0) worst_acc = std::max(worst_acc, err / (uK * std::fabs(s)));
     else if (err != 0) worst_acc = INFINITY;
+    worst_opf = std::max(worst_opf, err / (uK * (sa + sb)));
     h_fail += !outH(z);
     R zf = fast_add(a, b);
+    for (int i = 0; i < K; i++) op_differ += ((double)z.x[i] != (double)zf.x[i]) ? 1 : 0;
     t = ab;
     for (int i = 0; i < K; i++) t.push_back(-(double)zf.x[i]);
     err = std::fabs(exact_sum(t));
@@ -149,6 +152,15 @@ template <class R, class T, int K> struct Check {
   bool report() const {
     static const double CA[5] = {0, 0, 8, 48, 770}, CF[5] = {0, 0, 4, 8, 25}, CM[5] = {0, 0, 9, 36, 116};
     bool ok = worst_acc <= CA[K] && worst_fast <= CF[K] && worst_mul <= CM[K] && h_fail == 0;
+#ifdef DTQ_FAST_ADD
+    /* DW operator+ is the Fast network: it must be bitwise fast_add and meet the Fast
+       bound; the |a+b| ratio (acc) is unbounded under cancellation and only reported. */
+    if (K == 2) {
+      ok = op_differ == 0 && worst_opf <= CF[K] && worst_fast <= CF[K] && worst_mul <= CM[K] && h_fail == 0;
+      std::printf("%-8s DTQ_FAST_ADD: operator+ == fast_add: %ld differ, operator+ %.3g u^2(|a|+|b|) (<=%g); "
+                  "acc below is informational\n", name, op_differ, worst_opf, CF[K]);
+    }
+#endif
     std::printf("%-8s %8ld cases  acc %.3g u^%d|a+b| (<=%g)  fast %.3g u^%d(|a|+|b|) (<=%g)  "
                 "mul %.3g u^%d|ab| (<=%g)  H-fail %ld  %s\n",
                 name, n, worst_acc, K, CA[K], worst_fast, K, CF[K], worst_mul, K, CM[K], h_fail,
