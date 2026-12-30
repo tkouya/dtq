@@ -35,7 +35,7 @@ For the GPU (CUDA) counterpart, see the separate `gdtq` package.
 **New in 0.0.5:** addition and multiplication of all six classes
 are now branch-free networks whose error bounds and output non-overlap
 are machine-proved in Rocq/Flocq.  `operator+` has an error bound relative to |a+b|
-(DW/TW: the Accurate version; QW: the current MultiFloats.jl add444), `fast_add(a, b)`
+(the Accurate version: TW add333, QW add444 of MultiFloats.jl), `fast_add(a, b)`
 the Fast version (FMA-type network), and `operator*` the current
 MultiFloats.jl multiplication.  The kernels in `include/qd/dtq_proved.h`
 are generated from the Rocq definitions.  `-DDTQ_LEGACY_ADDMUL` restores
