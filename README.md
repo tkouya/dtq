@@ -1,6 +1,6 @@
 # dtq: Double-double, Triple-double, and Quadruple-double precision arithmetic on CPU
 ================================================
-DTQ Version 0.0.5-dev
+DTQ Version 0.0.5
 Copyright (C) 2026 Tomonori Kouya
 based on QD library Version 2.13
 ================================================
@@ -32,16 +32,17 @@ A short usage guide is shipped under [docs/](docs/):
 
 For the GPU (CUDA) counterpart, see the separate `gdtq` package.
 
-**New in 0.0.5-dev:** addition and multiplication of all six classes
+**New in 0.0.5:** addition and multiplication of all six classes
 are now branch-free networks whose error bounds and output non-overlap
-are machine-proved in Rocq/Flocq.  `operator+` is the Accurate version
-(error relative to |a+b|, QW = MultiFloats.jl add444), `fast_add(a, b)`
+are machine-proved in Rocq/Flocq.  `operator+` has an error bound relative to |a+b|
+(DW/TW: the Accurate version; QW: the current MultiFloats.jl add444), `fast_add(a, b)`
 the Fast version (FMA-type network), and `operator*` the current
 MultiFloats.jl multiplication.  The kernels in `include/qd/dtq_proved.h`
 are generated from the Rocq definitions.  `-DDTQ_LEGACY_ADDMUL` restores
-the 0.0.4 routines.  Division, square root (except the CPU ts_real/qs_real
-square root) and the mixed operations with double/float/dd_real are proved
-as well.  See NEWS.
+the 0.0.4 routines.  Division, square root and the mixed operations with
+double/float/dd_real are proved as well.  See NEWS.
+The proofs and the scripts to re-check them are published separately at
+https://github.com/tkouya/dtq-proofs (release dtq-0.0.5).
 
 **Fast or Accurate:** for speed, use `fma(a, b, c)` wherever a product
 is added (its error is never worse in order than `a*b + c`), and `fast_add`

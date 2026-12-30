@@ -3,7 +3,7 @@
 A short reference for using `dtq` (a CPU-side multi-precision floating-point
 library derived from QD 2.13) from your own project.
 
-Target version: **dtq-0.0.5-dev**
+Target version: **dtq-0.0.5**
 
 For the GPU (CUDA) counterpart, see the separate `gdtq` package.
 
@@ -158,7 +158,7 @@ classes as well, and they are table-driven (dd_real max. error < 5 u^2,
 td_real / qd_real 6.3 u^3 / 5.6 u^4; `--enable-legacy-elementary` restores
 the 0.0.3 implementations).
 
-### 3.3a Proved addition and multiplication (new in 0.0.5-dev)
+### 3.3a Proved addition and multiplication (new in 0.0.5)
 
 | Operation | DW / TW / QW flops | proved error bound |
 |---|---|---|
